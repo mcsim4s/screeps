@@ -9,7 +9,7 @@ module.exports = {
 		if (emergensy) {
 			return [WORK, MOVE, MOVE, CARRY, CARRY];
 		} else {
-			const capacity = room.energyCapacityAvailable;
+			const capacity = Math.min(room.energyCapacityAvailable, 3000);
 			var result = [];
 			var cost = 0;
 			for (var i = 0; i < Math.floor(capacity / 250); i++) {

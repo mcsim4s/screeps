@@ -38,6 +38,16 @@ function findTarget (creep) {
 			}
 		});
 	}
+
+	if (!target) {
+		target = creep.pos.findClosestByPath(FIND_STRUCTURES, {
+			filter: (structure) => {
+				return (structure.structureType == STRUCTURE_STORAGE) &&
+					structure.store.energy < structure.storeCapacity;
+			}
+		});
+	}
+
 	if (target) {
 		creep.memory.transferTarget = target.id;
 	}

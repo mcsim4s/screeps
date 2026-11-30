@@ -3,8 +3,15 @@ function RoomParser (room) {
 }
 
 RoomParser.prototype.loop = function () {
-	this.findKeeperLairs();
-	this.findEnergySources();
+	if (!this.room.memory.lairs || Game.time % 500 == 0) {
+		this.findKeeperLairs();
+	}
+	if (!this.room.memory.safeSources || Game.time % 500 == 0) {
+		this.findEnergySources();
+	}
+	if (!this.room.memory.towers || Game.time % 100 == 0) {
+		this.findTowers();
+	}
 };
 
 RoomParser.prototype.findKeeperLairs = function () {
@@ -55,5 +62,23 @@ RoomParser.prototype.lookForFreeSpotsAround = function (sourcePos) {
 		return this.room.getTerrain().get(p.x, p.y) != TERRAIN_MASK_WALL;
 	});
 };
+
+RoomParser.prototype.findTowers = function () {
+	if (!this.room.memory.towers) {
+		this.room.memory.towers = {};
+	}
+
+	this.room.find(FIND_MY_STRUCTURES, {
+			filter: {
+				structureType: STRUCTURE_TOWER
+			}
+		})
+		.map((tower) => {
+			this.room.memory.towers[tower.id] = {
+				id: tower.id,
+				pos: tower.pos
+			};
+		});
+}
 
 module.exports = RoomParser;
