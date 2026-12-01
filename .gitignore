@@ -41,6 +41,11 @@ build/Release
 node_modules/
 jspm_packages/
 
+# Screeps build and deployment
+screeps.json
+.rpt2_cache/
+tsc-out/
+
 # TypeScript v1 declaration files
 typings/
 
