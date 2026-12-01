@@ -38,7 +38,7 @@ export default class SpawnController {
     const extensionsCount = this.room.find(FIND_MY_STRUCTURES, {
       filter: structure => structure.structureType === STRUCTURE_EXTENSION
     }).length;
-    const maxPerSource = extensionsCount < 20 ? 100 : extensionsCount < 28 ? 2 : 1;
+    const maxPerSource = extensionsCount < 20 ? 4 : extensionsCount < 28 ? 3 : 2;
     const sources = this.room.memory.safeSources ?? [];
     const plannedCreeps = this.room.memory.creeps as Record<string, CreepMemory>;
 

@@ -1,8 +1,9 @@
 import states from "./creep.states";
+import { CREEP_ROLE_NAMES } from "./types";
 import type { CreepRole } from "./types";
 
 const harvester: CreepRole = {
-  name: "harvester",
+  name: CREEP_ROLE_NAMES.HARVESTER,
   initialState: states.harvesting.name,
 
   nextState(creep: Creep) {

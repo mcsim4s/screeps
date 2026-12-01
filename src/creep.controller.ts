@@ -18,8 +18,9 @@ export default class CreepController {
     if (this.state.checkEnds(this.creep) === CREEP_STATE_ENDS) {
       const nextState = this.role.nextState(this.creep);
       nextState.enter(this.creep);
+      nextState.loop(this.creep);
+    } else {
+      this.state.loop(this.creep);
     }
-
-    this.state.loop(this.creep);
   }
 }

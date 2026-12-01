@@ -1,8 +1,9 @@
 import states from "./creep.states";
+import { CREEP_ROLE_NAMES } from "./types";
 import type { CreepRole } from "./types";
 
 const builder: CreepRole = {
-  name: "builder",
+  name: CREEP_ROLE_NAMES.BUILDER,
   initialState: states.draining.name,
 
   nextState(creep: Creep) {

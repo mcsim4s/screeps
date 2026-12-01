@@ -1,4 +1,9 @@
-export type CreepRoleName = "harvester" | "builder";
+export const CREEP_ROLE_NAMES = {
+  HARVESTER: "harvester",
+  BUILDER: "builder"
+} as const;
+
+export type CreepRoleName = (typeof CREEP_ROLE_NAMES)[keyof typeof CREEP_ROLE_NAMES];
 
 export type CreepStateName =
   "harvesting" | "transfering" | "building" | "upgrading" | "repairing" | "draining" | "waiting";

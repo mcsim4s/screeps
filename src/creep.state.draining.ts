@@ -1,4 +1,5 @@
 import { CREEP_STATE_CONTINUES, CREEP_STATE_ENDS } from "./constants";
+import { CREEP_ROLE_NAMES } from "./types";
 import type { TargetingCreepState } from "./types";
 
 type DrainStructure = StructureContainer | StructureSpawn | StructureExtension;
@@ -8,11 +9,22 @@ const name = "draining";
 
 function structureWithEnergy(creep: Creep, structureType: StructureConstant, limit: number): DrainStructure | null {
   return creep.pos.findClosestByPath<DrainStructure>(FIND_STRUCTURES, {
-    filter: structure =>
-      structure.structureType === structureType &&
-      "store" in structure &&
-      structure.store.getUsedCapacity(RESOURCE_ENERGY) >= limit
+    filter: structure => {
+      return (
+        structure.structureType === structureType &&
+        "store" in structure &&
+        structure.store.getUsedCapacity(RESOURCE_ENERGY) > limit
+      );
+    }
   });
+}
+
+function allHarvestersAreAlive(creep: Creep): boolean {
+  const roomCreeps = creep.room.memory.creeps ?? {};
+
+  return !Object.entries(roomCreeps).some(
+    ([creepName, memory]) => memory.role === CREEP_ROLE_NAMES.HARVESTER && memory.enabled && !Game.creeps[creepName]
+  );
 }
 
 function findTarget(creep: Creep): DrainTarget | null {
@@ -22,8 +34,7 @@ function findTarget(creep: Creep): DrainTarget | null {
     }) ??
     structureWithEnergy(creep, STRUCTURE_CONTAINER, 0) ??
     structureWithEnergy(creep, STRUCTURE_STORAGE, 0) ??
-    structureWithEnergy(creep, STRUCTURE_SPAWN, 50) ??
-    structureWithEnergy(creep, STRUCTURE_EXTENSION, 50);
+    (allHarvestersAreAlive(creep) ? structureWithEnergy(creep, STRUCTURE_SPAWN, 50) : null);
 
   if (target) {
     creep.memory.drainTarget = target.id;
