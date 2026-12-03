@@ -16,6 +16,9 @@ export default class RoomParser {
   }
 
   public loop(): void {
+    if (!this.room.memory.spawns || Game.time % 100 === 0) {
+      this.findSpawns();
+    }
     if (!this.room.memory.lairs || Game.time % 500 === 0) {
       this.findKeeperLairs();
     }
@@ -25,6 +28,18 @@ export default class RoomParser {
     if (!this.room.memory.towers || Game.time % 100 === 0) {
       this.findTowers();
     }
+  }
+
+  private findSpawns(): void {
+    const spawns = this.room.find(FIND_MY_STRUCTURES, {
+      filter: structure => structure.structureType === STRUCTURE_SPAWN
+    });
+
+    // remember to rewrite stale spawns removal when spawn memory actually ccontains anything
+    this.room.memory.spawns = {};
+    spawns.forEach(spawn => {
+      this.room.memory.spawns[spawn.name] = {};
+    });
   }
 
   private findKeeperLairs(): void {

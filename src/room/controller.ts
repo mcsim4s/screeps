@@ -1,11 +1,11 @@
-import CreepController from "./creep.controller";
-import ConstructionController from "./room.controller.construction";
-import SpawnController from "./room.controller.spawn";
-import RoomParser from "./room.parser";
-import TowerController from "./tower.controller";
+import CreepController from "../creep.controller";
+import ConstructionController from "../room.controller.construction";
+import SpawnController from "../room.controller.spawn";
+import RoomParser from "../room.parser";
+import TowerController from "../tower.controller";
 
 export default class RoomController {
-  private readonly room: Room;
+  public readonly room: Room;
   private readonly parser: RoomParser;
   private readonly spawnController: SpawnController;
   private readonly constructionController: ConstructionController;

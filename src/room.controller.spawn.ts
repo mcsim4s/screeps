@@ -40,7 +40,7 @@ export default class SpawnController {
     }).length;
     const maxPerSource = extensionsCount < 20 ? 4 : extensionsCount < 28 ? 3 : 2;
     const sources = this.room.memory.safeSources ?? [];
-    const plannedCreeps = this.room.memory.creeps as Record<string, CreepMemory>;
+    const plannedCreeps = this.room.memory.creeps as { [name: string]: CreepMemory };
 
     sources.forEach((source, sourceIndex) => {
       for (let spotIndex = 0; spotIndex < source.freeSpots.length; spotIndex += 1) {
@@ -59,9 +59,9 @@ export default class SpawnController {
   }
 
   private createBuilders(): void {
-    const plannedCreeps = this.room.memory.creeps as Record<string, CreepMemory>;
+    const plannedCreeps = this.room.memory.creeps as { [name: string]: CreepMemory };
 
-    for (let index = 0; index < 2; index += 1) {
+    for (let index = 0; index < 3; index += 1) {
       const name = `${this.room.name}_${creepRoles.builder.name}_${index}`;
       if (!plannedCreeps[name]) {
         plannedCreeps[name] = {

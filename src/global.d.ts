@@ -15,9 +15,10 @@ declare global {
   interface RoomMemory {
     lairs?: KeeperLairMemory[];
     safeSources?: SafeSourceMemory[];
-    towers?: Record<string, TowerMemory>;
-    creeps?: Record<string, CreepMemory>;
+    towers?: { [id: string]: TowerMemory };
+    creeps?: { [name: string]: CreepMemory };
     roadsConstructed?: boolean;
+    spawns: { [name: string]: SpawnMemory };
   }
 }
 

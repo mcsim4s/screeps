@@ -1,0 +1,21 @@
+---
+description: Defines how agents record, validate, and discuss development ideas
+alwaysApply: true
+---
+
+# Idea Exploration Workflow
+
+When the user wants to explore an idea:
+
+1. Record it as a task in `.ai/BACKLOG.md`.
+   - Create a new task if no matching task exists.
+   - Expand the existing task if the idea is already recorded.
+   - Rephrase and restructure the user's idea for clarity, consistency, and alignment with the codebase and existing documentation.
+   - Preserve the user's intended meaning. Do not add the agent's suggestions, alternatives, or implementation decisions to the task.
+2. Validate the idea.
+   - Identify weak assumptions, edge cases, conflicts, and parts that may not work.
+   - State clearly when the whole idea or part of it is invalid.
+3. Keep agent-proposed expansions and alternatives in the chat, separate from the backlog task.
+4. Suggest possible implementation structure in the chat, not in the backlog task.
+
+Updating the backlog does not authorize implementation.
