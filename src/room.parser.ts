@@ -1,0 +1,107 @@
+import type { KeeperLairMemory, PositionMemory, SafeSourceMemory } from "./types";
+
+function toPositionMemory(position: RoomPosition): PositionMemory {
+  return {
+    x: position.x,
+    y: position.y,
+    roomName: position.roomName
+  };
+}
+
+export default class RoomParser {
+  private readonly room: Room;
+
+  public constructor(room: Room) {
+    this.room = room;
+  }
+
+  public loop(): void {
+    if (!this.room.memory.spawns || Game.time % 100 === 0) {
+      this.findSpawns();
+    }
+    if (!this.room.memory.lairs || Game.time % 500 === 0) {
+      this.findKeeperLairs();
+    }
+    if (!this.room.memory.safeSources || Game.time % 500 === 0) {
+      this.findEnergySources();
+    }
+    if (!this.room.memory.towers || Game.time % 100 === 0) {
+      this.findTowers();
+    }
+  }
+
+  private findSpawns(): void {
+    const spawns = this.room.find(FIND_MY_STRUCTURES, {
+      filter: structure => structure.structureType === STRUCTURE_SPAWN
+    });
+
+    // remember to rewrite stale spawns removal when spawn memory actually ccontains anything
+    this.room.memory.spawns = {};
+    spawns.forEach(spawn => {
+      this.room.memory.spawns[spawn.name] = {};
+    });
+  }
+
+  private findKeeperLairs(): void {
+    const lairs = this.room.find(FIND_STRUCTURES, {
+      filter: structure => structure.structureType === STRUCTURE_KEEPER_LAIR
+    });
+
+    this.room.memory.lairs = lairs.map(lair => ({
+      id: lair.id,
+      pos: toPositionMemory(lair.pos)
+    }));
+  }
+
+  private findEnergySources(): void {
+    this.room.memory.safeSources = this.room
+      .find(FIND_SOURCES, {
+        filter: source => !this.findLairNearby(source)
+      })
+      .map((source): SafeSourceMemory => ({
+        id: source.id,
+        pos: toPositionMemory(source.pos),
+        freeSpots: this.lookForFreeSpotsAround(source.pos)
+      }));
+  }
+
+  private findLairNearby(source: Source): KeeperLairMemory | undefined {
+    const lairs = this.room.memory.lairs ?? [];
+    return lairs.find(lair => {
+      const lairPosition = new RoomPosition(lair.pos.x, lair.pos.y, lair.pos.roomName);
+      const path = PathFinder.search(source.pos, { pos: lairPosition, range: 1 }).path;
+      return path.length < 10;
+    });
+  }
+
+  private lookForFreeSpotsAround(sourcePosition: RoomPosition): PositionMemory[] {
+    const positions: PositionMemory[] = [
+      { x: sourcePosition.x - 1, y: sourcePosition.y - 1, roomName: sourcePosition.roomName },
+      { x: sourcePosition.x, y: sourcePosition.y - 1, roomName: sourcePosition.roomName },
+      { x: sourcePosition.x + 1, y: sourcePosition.y - 1, roomName: sourcePosition.roomName },
+      { x: sourcePosition.x - 1, y: sourcePosition.y, roomName: sourcePosition.roomName },
+      { x: sourcePosition.x + 1, y: sourcePosition.y, roomName: sourcePosition.roomName },
+      { x: sourcePosition.x - 1, y: sourcePosition.y + 1, roomName: sourcePosition.roomName },
+      { x: sourcePosition.x, y: sourcePosition.y + 1, roomName: sourcePosition.roomName },
+      { x: sourcePosition.x + 1, y: sourcePosition.y + 1, roomName: sourcePosition.roomName }
+    ];
+
+    return positions.filter(position => this.room.getTerrain().get(position.x, position.y) !== TERRAIN_MASK_WALL);
+  }
+
+  private findTowers(): void {
+    if (!this.room.memory.towers) {
+      this.room.memory.towers = {};
+    }
+
+    const towers = this.room.memory.towers;
+    for (const tower of this.room.find(FIND_MY_STRUCTURES, {
+      filter: structure => structure.structureType === STRUCTURE_TOWER
+    })) {
+      towers[tower.id] = {
+        id: tower.id,
+        pos: toPositionMemory(tower.pos)
+      };
+    }
+  }
+}

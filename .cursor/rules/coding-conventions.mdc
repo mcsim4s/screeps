@@ -1,0 +1,24 @@
+---
+description: Defines persistent coding conventions established through requested rewrites
+globs: "**/*.ts"
+alwaysApply: false
+---
+
+# Coding Conventions
+
+## String-Keyed Object Types
+
+- Write string-keyed object types as index signatures:
+  `{ [name: string]: ValueType }`.
+- Do not use `Record<string, ValueType>`.
+- Give the index key a concise domain meaning, such as `name` or `id`.
+- Do not repeat the entity or collection name in the key. For example, use
+  `{ [name: string]: CreepMemory }`, not
+  `{ [creepName: string]: CreepMemory }`.
+
+## Maintaining This Rule
+
+When the user requests a code rewrite that establishes or changes a coding
+convention, add the generalized convention to this file so future agents apply
+it consistently. Record the convention without tying it to the specific code
+that prompted the rewrite.
