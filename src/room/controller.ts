@@ -1,9 +1,9 @@
-import CreepController from "../creep.controller";
+import CreepController from "../creeps/controller";
 import ConstructionController from "../room.controller.construction";
 import RoomParser from "../room.parser";
 import TowerController from "../tower.controller";
 import { activities, Activity } from "./activity";
-import creepTypes from "creep.types";
+import creepTypes from "creeps/types";
 
 export default class RoomController {
   public readonly room: Room;

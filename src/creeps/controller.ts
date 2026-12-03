@@ -1,7 +1,5 @@
-import { CREEP_STATE_ENDS } from "./constants";
-import roles from "./creep.roles";
-import states from "./creep.states";
-import type { CreepRole, CreepState } from "./types";
+import roles, { type CreepRole } from "./roles";
+import states, { CREEP_STATE_RESULTS, type CreepState } from "./states";
 
 export default class CreepController {
   private readonly creep: Creep;
@@ -15,7 +13,7 @@ export default class CreepController {
   }
 
   public loop(): void {
-    if (this.state.checkEnds(this.creep) === CREEP_STATE_ENDS) {
+    if (this.state.checkEnds(this.creep) === CREEP_STATE_RESULTS.ENDS) {
       const nextState = this.role.nextState(this.creep);
       nextState.enter(this.creep);
       nextState.loop(this.creep);

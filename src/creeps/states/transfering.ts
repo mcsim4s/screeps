@@ -1,5 +1,5 @@
-import { CREEP_STATE_CONTINUES, CREEP_STATE_ENDS } from "./constants";
-import type { TargetingCreepState } from "./types";
+import { CREEP_STATE_RESULTS } from "./result";
+import type { TargetingCreepState } from "./index";
 
 type TransferTarget = StructureExtension | StructureSpawn | StructureTower | StructureContainer | StructureStorage;
 
@@ -47,10 +47,10 @@ const transfering: TargetingCreepState<TransferTarget> = {
       target.store.getFreeCapacity(RESOURCE_ENERGY) === 0
     ) {
       delete creep.memory.transferTarget;
-      return CREEP_STATE_ENDS;
+      return CREEP_STATE_RESULTS.ENDS;
     }
 
-    return CREEP_STATE_CONTINUES;
+    return CREEP_STATE_RESULTS.CONTINUES;
   },
 
   enter(creep: Creep): void {

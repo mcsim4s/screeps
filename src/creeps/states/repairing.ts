@@ -1,5 +1,5 @@
-import { CREEP_STATE_CONTINUES, CREEP_STATE_ENDS } from "./constants";
-import type { TargetingCreepState } from "./types";
+import { CREEP_STATE_RESULTS } from "./result";
+import type { TargetingCreepState } from "./index";
 
 const name = "repairing";
 
@@ -32,10 +32,10 @@ const repairing: TargetingCreepState<AnyStructure> = {
     const structure = Game.getObjectById(creep.memory.structureToRepair as Id<AnyStructure>);
     if (creep.store.getUsedCapacity(RESOURCE_ENERGY) === 0 || !structure || structure.hits / structure.hitsMax === 1) {
       delete creep.memory.structureToRepair;
-      return CREEP_STATE_ENDS;
+      return CREEP_STATE_RESULTS.ENDS;
     }
 
-    return CREEP_STATE_CONTINUES;
+    return CREEP_STATE_RESULTS.CONTINUES;
   },
 
   enter(creep: Creep): void {

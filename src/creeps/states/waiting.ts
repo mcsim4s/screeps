@@ -1,5 +1,5 @@
-import { CREEP_STATE_ENDS } from "./constants";
-import type { CreepState } from "./types";
+import { CREEP_STATE_RESULTS } from "./result";
+import type { CreepState } from "./index";
 
 const name = "waiting";
 
@@ -11,7 +11,7 @@ const waiting: CreepState = {
   },
 
   checkEnds() {
-    return CREEP_STATE_ENDS;
+    return CREEP_STATE_RESULTS.ENDS;
   },
 
   enter(creep: Creep): void {

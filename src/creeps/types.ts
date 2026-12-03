@@ -1,4 +1,7 @@
-import type { CreepTypeDefinition } from "./types";
+export interface CreepTypeDefinition {
+  name: string;
+  bodySet(room: Room): BodyPartConstant[];
+}
 
 class CreepType implements CreepTypeDefinition {
   public readonly name: string;

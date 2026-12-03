@@ -1,4 +1,6 @@
-import type { CreepRoleName, CreepStateName, KeeperLairMemory, SafeSourceMemory, TowerMemory } from "./types";
+import type { CreepRoleName } from "./creeps/roles";
+import type { CreepStateName } from "./creeps/states";
+import type { KeeperLairMemory, SafeSourceMemory, TowerMemory } from "./types";
 
 declare global {
   interface CreepMemory {

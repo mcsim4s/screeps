@@ -1,4 +1,4 @@
-import creepRoles from "creep.roles";
+import creepRoles from "creeps/roles";
 
 export const ACTIVITY_NAMES = {
   harvest: "harvest",

@@ -1,6 +1,5 @@
-import { CREEP_STATE_CONTINUES, CREEP_STATE_ENDS } from "./constants";
-import { CREEP_ROLE_NAMES } from "./types";
-import type { TargetingCreepState } from "./types";
+import { CREEP_STATE_RESULTS } from "./result";
+import type { TargetingCreepState } from "./index";
 
 type DrainStructure = StructureContainer | StructureSpawn | StructureExtension;
 type DrainTarget = DrainStructure | Ruin;
@@ -23,7 +22,7 @@ function allHarvestersAreAlive(creep: Creep): boolean {
   const roomCreeps = creep.room.memory.creeps ?? {};
 
   return !Object.entries(roomCreeps).some(
-    ([creepName, memory]) => memory.role === CREEP_ROLE_NAMES.HARVESTER && memory.enabled && !Game.creeps[creepName]
+    ([creepName, memory]) => memory.role === "harvester" && memory.enabled && !Game.creeps[creepName]
   );
 }
 
@@ -59,10 +58,10 @@ const draining: TargetingCreepState<DrainTarget> = {
 
     if (creep.store.getFreeCapacity(RESOURCE_ENERGY) === 0 || !target || targetEnergy === 0 || targetEnergy === 1) {
       delete creep.memory.drainTarget;
-      return CREEP_STATE_ENDS;
+      return CREEP_STATE_RESULTS.ENDS;
     }
 
-    return CREEP_STATE_CONTINUES;
+    return CREEP_STATE_RESULTS.CONTINUES;
   },
 
   enter(creep: Creep): void {

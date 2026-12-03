@@ -1,5 +1,5 @@
-import { CREEP_STATE_CONTINUES, CREEP_STATE_ENDS } from "./constants";
-import type { CreepState } from "./types";
+import { CREEP_STATE_RESULTS } from "./result";
+import type { CreepState } from "./index";
 
 const name = "upgrading";
 
@@ -14,7 +14,7 @@ const upgrading: CreepState = {
   },
 
   checkEnds(creep: Creep) {
-    return creep.store.getUsedCapacity(RESOURCE_ENERGY) === 0 ? CREEP_STATE_ENDS : CREEP_STATE_CONTINUES;
+    return creep.store.getUsedCapacity(RESOURCE_ENERGY) === 0 ? CREEP_STATE_RESULTS.ENDS : CREEP_STATE_RESULTS.CONTINUES;
   },
 
   enter(creep: Creep): void {
