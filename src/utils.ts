@@ -20,3 +20,12 @@ export function minBy<T>(array: T[], getValue: (item: T) => number): T | undefin
 
   return array[minimumIndex];
 }
+
+export type Priority = number;
+
+export const priority = {
+  LOW: 100,
+  MEDIUM: 200,
+  HIGH: 300,
+  CRITIAL: 1000
+};

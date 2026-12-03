@@ -1,3 +1,4 @@
+import "./console";
 import RoomController from "./room/controller";
 
 export function loop(): void {

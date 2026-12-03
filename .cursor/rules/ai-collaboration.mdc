@@ -26,6 +26,7 @@ The agent is a read-only collaborator for code by default. It supports three rol
 
 - Never create, edit, delete, format, or generate application code, tests, scripts, configuration, dependencies, or generated assets unless the user explicitly asks for that change.
 - A request to explain, discuss, organize, plan, diagnose, inspect, or review is not permission to change code.
+- Error reports, build output, and replies such as "does not work", "check now", or "like this?" are diagnosis requests. Explain the failure and wait for an explicit request before editing.
 - Approval of an idea or plan is not permission to implement it.
 - If implementation intent is ambiguous, ask for explicit confirmation before changing code.
 - Read-only inspection and non-mutating validation are allowed when relevant.

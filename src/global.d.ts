@@ -1,8 +1,11 @@
 import type { CreepRoleName } from "./creeps/roles";
 import type { CreepStateName } from "./creeps/states";
 import type { KeeperLairMemory, SafeSourceMemory, TowerMemory } from "./types";
+import { Priority } from "utils";
 
 declare global {
+  function clearStaleRoomCreepMemory(): string;
+
   interface CreepMemory {
     role: CreepRoleName;
     state: CreepStateName;
@@ -12,6 +15,7 @@ declare global {
     constructionSite?: Id<ConstructionSite>;
     structureToRepair?: Id<Structure>;
     drainTarget?: Id<StructureContainer | StructureSpawn | StructureExtension | Ruin>;
+    spawnPriority: Priority;
   }
 
   interface RoomMemory {

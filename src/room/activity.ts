@@ -1,3 +1,4 @@
+import { priority } from "../utils";
 import creepRoles from "creeps/roles";
 
 export const ACTIVITY_NAMES = {
@@ -22,12 +23,13 @@ const harvest: Activity = {
     sources.forEach((source, sourceIndex) => {
       for (let spotIndex = 0; spotIndex < source.freeSpots.length; spotIndex += 1) {
         const name = `${room.name}_${creepRoles.harvester.name}_${sourceIndex}_${spotIndex}`;
-        if (!plannedCreeps[name]) {
+        if (!plannedCreeps[name] || !plannedCreeps[name].spawnPriority) {
           plannedCreeps[name] = {
             role: creepRoles.harvester.name,
             state: creepRoles.harvester.initialState,
             source: source.id,
-            enabled: true
+            enabled: true,
+            spawnPriority: priority.HIGH
           };
         }
         plannedCreeps[name].enabled = spotIndex < maxPerSource;
@@ -43,11 +45,12 @@ const spend: Activity = {
 
     for (let index = 0; index < 3; index += 1) {
       const name = `${room.name}_${creepRoles.builder.name}_${index}`;
-      if (!plannedCreeps[name]) {
+      if (!plannedCreeps[name] || !plannedCreeps[name].spawnPriority) {
         plannedCreeps[name] = {
           role: creepRoles.builder.name,
           state: creepRoles.builder.initialState,
-          enabled: true
+          enabled: true,
+          spawnPriority: priority.MEDIUM
         };
       }
     }

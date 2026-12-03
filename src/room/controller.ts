@@ -42,14 +42,16 @@ export default class RoomController {
 
   private spawnCreeps(): number {
     const plannedCreeps = this.room.memory.creeps ?? {};
-    for (const name in plannedCreeps) {
-      if (plannedCreeps[name].enabled && !Game.creeps[name]) {
-        return this.spawn.spawnCreep(creepTypes.worker.bodySet(this.room), name, {
-          memory: plannedCreeps[name]
-        });
-      }
+    const waiting = _(Object.entries(plannedCreeps))
+      .filter(([creepName, creep]) => creep.enabled && !Game.creeps[creepName])
+      .value();
+
+    if (waiting.length === 0) {
+      return OK;
     }
-    return OK;
+
+    const [name, memory] = _.max(waiting, ([, creepMemory]) => creepMemory.spawnPriority);
+    return this.spawn.spawnCreep(creepTypes.worker.bodySet(this.room), name, { memory });
   }
 
   public static init(): RoomController[] {
