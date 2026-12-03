@@ -16,6 +16,9 @@ export default class RoomParser {
   }
 
   public loop(): void {
+    if (!this.room.memory.creeps) {
+      this.room.memory.creeps = {};
+    }
     if (!this.room.memory.spawns || Game.time % 100 === 0) {
       this.findSpawns();
     }
@@ -27,6 +30,11 @@ export default class RoomParser {
     }
     if (!this.room.memory.towers || Game.time % 100 === 0) {
       this.findTowers();
+    }
+    if (this.room.memory.extentionCount === undefined || Game.time % 10 === 0) {
+      this.room.memory.extentionCount = this.room.find(FIND_MY_STRUCTURES, {
+        filter: structure => structure.structureType === STRUCTURE_EXTENSION
+      }).length;
     }
   }
 

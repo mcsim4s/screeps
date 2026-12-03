@@ -1,26 +1,29 @@
 import CreepController from "../creep.controller";
 import ConstructionController from "../room.controller.construction";
-import SpawnController from "../room.controller.spawn";
 import RoomParser from "../room.parser";
 import TowerController from "../tower.controller";
+import { activities, Activity } from "./activity";
+import creepTypes from "creep.types";
 
 export default class RoomController {
   public readonly room: Room;
   private readonly parser: RoomParser;
-  private readonly spawnController: SpawnController;
+  private readonly activities: Activity[] = [activities.harvest, activities.spend];
   private readonly constructionController: ConstructionController;
+  private readonly spawn: StructureSpawn;
 
   public constructor(room: Room) {
     this.room = room;
     this.parser = new RoomParser(room);
-    this.spawnController = new SpawnController(room);
     this.constructionController = new ConstructionController(room);
+    this.spawn = room.find(FIND_MY_SPAWNS)[0];
   }
 
   public loop(): void {
     this.parser.loop();
     this.constructionController.loop();
-    this.spawnController.loop();
+    this.activities.forEach(activity => activity.loop(this.room));
+    this.spawnCreeps();
 
     const plannedCreeps = this.room.memory.creeps ?? {};
     for (const creepName in plannedCreeps) {
@@ -35,5 +38,37 @@ export default class RoomController {
       const tower = Game.structures[towerId] as StructureTower;
       new TowerController(tower).loop();
     }
+  }
+
+  private spawnCreeps(): number {
+    const plannedCreeps = this.room.memory.creeps ?? {};
+    for (const name in plannedCreeps) {
+      if (plannedCreeps[name].enabled && !Game.creeps[name]) {
+        return this.spawn.spawnCreep(creepTypes.worker.bodySet(this.room), name, {
+          memory: plannedCreeps[name]
+        });
+      }
+    }
+    return OK;
+  }
+
+  public static init(): RoomController[] {
+    const roomsToClear: string[] = [];
+    const controllers: RoomController[] = [];
+    for (const [name, memory] of Object.entries(Memory.rooms)) {
+      // Stale rooms
+      if (!memory.spawns || Object.keys(memory.spawns).every(s => !Game.spawns[s]) || !Game.rooms[name]) {
+        roomsToClear.push(name);
+      } else {
+        controllers.push(new RoomController(Game.rooms[name]));
+      }
+    }
+    roomsToClear.forEach(name => delete Memory.rooms[name]);
+    for (const spawn of Object.values(Game.spawns)) {
+      if (!controllers.some(c => c.room.name === spawn.room.name)) {
+        controllers.push(new RoomController(spawn.room));
+      }
+    }
+    return controllers;
   }
 }
