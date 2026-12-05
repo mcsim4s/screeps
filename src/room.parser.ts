@@ -1,13 +1,5 @@
 import type { KeeperLairMemory, PositionMemory, SafeSourceMemory } from "./types";
 
-function toPositionMemory(position: RoomPosition): PositionMemory {
-  return {
-    x: position.x,
-    y: position.y,
-    roomName: position.roomName
-  };
-}
-
 export default class RoomParser {
   private readonly room: Room;
 
@@ -43,7 +35,7 @@ export default class RoomParser {
       filter: structure => structure.structureType === STRUCTURE_SPAWN
     });
 
-    // remember to rewrite stale spawns removal when spawn memory actually ccontains anything
+    // remember to rewrite stale spawns removal when spawn memory actually contains anything
     this.room.memory.spawns = {};
     spawns.forEach(spawn => {
       this.room.memory.spawns[spawn.name] = {};
@@ -57,19 +49,53 @@ export default class RoomParser {
 
     this.room.memory.lairs = lairs.map(lair => ({
       id: lair.id,
-      pos: toPositionMemory(lair.pos)
+      pos: lair.pos
     }));
   }
 
   private findEnergySources(): void {
+    const spawns = this.room.find(FIND_MY_STRUCTURES, {
+      filter: structure => structure.structureType === STRUCTURE_SPAWN
+    });
+    if (spawns.length === 0) return;
+    const spawn = spawns[0];
     this.room.memory.safeSources = this.room
       .find(FIND_SOURCES, {
         filter: source => !this.findLairNearby(source)
       })
       .map((source): SafeSourceMemory => ({
         id: source.id,
-        pos: toPositionMemory(source.pos),
-        freeSpots: this.lookForFreeSpotsAround(source.pos)
+        pos: source.pos,
+        freeSpots: this.lookForFreeSpotsAround(source.pos),
+        path: PathFinder.search(
+          spawn.pos,
+          { pos: source.pos, range: 1 },
+          {
+            plainCost: 2,
+            swampCost: 10,
+            roomCallback(roomName) {
+              const room = Game.rooms[roomName];
+              if (!room) {
+                return false;
+              }
+
+              const costs = new PathFinder.CostMatrix();
+              room.find(FIND_STRUCTURES).forEach(structure => {
+                if (structure.structureType === STRUCTURE_ROAD) {
+                  costs.set(structure.pos.x, structure.pos.y, 1);
+                }
+                if (
+                  structure.structureType === STRUCTURE_EXTENSION ||
+                  structure.structureType === STRUCTURE_WALL ||
+                  structure.structureType === STRUCTURE_TOWER
+                ) {
+                  costs.set(structure.pos.x, structure.pos.y, 255);
+                }
+              });
+              return costs;
+            }
+          }
+        )
       }));
   }
 
@@ -108,7 +134,7 @@ export default class RoomParser {
     })) {
       towers[tower.id] = {
         id: tower.id,
-        pos: toPositionMemory(tower.pos)
+        pos: tower.pos
       };
     }
   }

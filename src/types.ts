@@ -13,6 +13,7 @@ export interface SafeSourceMemory {
   id: Id<Source>;
   pos: PositionMemory;
   freeSpots: PositionMemory[];
+  path: PathFinderPath;
 }
 
 export interface TowerMemory {

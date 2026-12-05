@@ -27,5 +27,5 @@ export const priority = {
   LOW: 100,
   MEDIUM: 200,
   HIGH: 300,
-  CRITIAL: 1000
+  CRITICAL: 1000
 };

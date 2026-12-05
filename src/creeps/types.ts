@@ -1,22 +1,32 @@
 export interface CreepTypeDefinition {
   name: string;
-  bodySet(room: Room): BodyPartConstant[];
+  bodySet(room: Room): BodySet;
+}
+
+class BodySet {
+  public value: BodyPartConstant[];
+  public counts: { [part in BodyPartConstant]?: number };
+
+  public constructor(value: BodyPartConstant[]) {
+    this.value = value;
+    this.counts = _.countBy(value);
+  }
 }
 
 class CreepType implements CreepTypeDefinition {
   public readonly name: string;
-  public readonly bodySet: (room: Room) => BodyPartConstant[];
+  public readonly bodySet: (room: Room) => BodySet;
 
-  public constructor(name: string, bodySet: (room: Room) => BodyPartConstant[]) {
+  public constructor(name: string, bodySet: (room: Room) => BodySet) {
     this.name = name;
     this.bodySet = bodySet;
   }
 }
 
-const worker = new CreepType("worker", (room: Room): BodyPartConstant[] => {
+const worker = new CreepType("worker", (room: Room): BodySet => {
   const emergency = !Object.keys(Game.creeps).some(name => name.startsWith(`${room.name}_harvester`));
   if (emergency) {
-    return [WORK, MOVE, MOVE, CARRY, CARRY];
+    return new BodySet([WORK, MOVE, MOVE, CARRY, CARRY]);
   }
 
   const capacity = Math.min(room.energyCapacityAvailable, 3000);
@@ -25,6 +35,7 @@ const worker = new CreepType("worker", (room: Room): BodyPartConstant[] => {
 
   for (let index = 0; index < Math.floor(capacity / 250); index += 1) {
     result = index % 2 === 0 ? result.concat([WORK, MOVE, MOVE, CARRY]) : result.concat([WORK, MOVE, CARRY, CARRY]);
+    // result = result.concat([WORK, MOVE, CARRY, CARRY]);
     cost += 250;
   }
 
@@ -37,7 +48,7 @@ const worker = new CreepType("worker", (room: Room): BodyPartConstant[] => {
     result.push(CARRY);
   }
 
-  return result;
+  return new BodySet(result);
 });
 
 const creepTypes = {
