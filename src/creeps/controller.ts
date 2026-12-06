@@ -1,3 +1,4 @@
+import { resolve } from "../catalog";
 import roles, { type CreepRole } from "./roles";
 import states, { CREEP_STATE_RESULTS, type CreepState } from "./states";
 
@@ -8,8 +9,8 @@ export default class CreepController {
 
   public constructor(creep: Creep) {
     this.creep = creep;
-    this.role = roles[creep.memory.role];
-    this.state = states[creep.memory.state];
+    this.role = resolve(roles, creep.memory.role);
+    this.state = resolve(states, creep.memory.state);
   }
 
   public loop(): void {

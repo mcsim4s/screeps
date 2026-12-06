@@ -8,13 +8,25 @@ alwaysApply: false
 
 ## String-Keyed Object Types
 
-- Write string-keyed object types as index signatures:
+- Write open string-keyed maps as index signatures:
   `{ [name: string]: ValueType }`.
 - Do not use `Record<string, ValueType>`.
 - Give the index key a concise domain meaning, such as `name` or `id`.
 - Do not repeat the entity or collection name in the key. For example, use
   `{ [name: string]: CreepMemory }`, not
   `{ [creepName: string]: CreepMemory }`.
+
+## Closed Catalogs
+
+A closed catalog is a plain object. Its keys are the names that get serialized.
+
+- Derive the name union with `keyof typeof catalog`.
+- Address a known entry as `catalog.entry`.
+- Resolve a stored name with `resolve`. A missing name is reported when that
+  lookup runs.
+- Do not add a second const object that repeats those names.
+- Do not type the catalog with an open string index signature. A string set
+  that has no value behind each name can stay a const object.
 
 ## Maintaining This Rule
 

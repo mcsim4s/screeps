@@ -1,5 +1,5 @@
 import { CREEP_STATE_RESULTS } from "./result";
-import { TargetingCreepState } from ".";
+import type { TargetingCreepState } from "./index";
 
 type DrainStructure = StructureContainer | StructureSpawn | StructureExtension;
 export type DrainTarget = DrainStructure | Ruin;

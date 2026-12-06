@@ -14,7 +14,9 @@ const upgrading: CreepState = {
   },
 
   checkEnds(creep: Creep) {
-    return creep.store.getUsedCapacity(RESOURCE_ENERGY) === 0 ? CREEP_STATE_RESULTS.ENDS : CREEP_STATE_RESULTS.CONTINUES;
+    return creep.store.getUsedCapacity(RESOURCE_ENERGY) === 0
+      ? CREEP_STATE_RESULTS.ENDS
+      : CREEP_STATE_RESULTS.CONTINUES;
   },
 
   enter(creep: Creep): void {

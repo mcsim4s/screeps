@@ -1,6 +1,6 @@
 import { priority } from "../../utils";
 import { ACTIVITY_NAMES, planCreep, type Activity, type ActivityName } from "./activity";
-import EmergencyResolve from "./emergency_resolve";
+import EmergencyResolve from "./emergency_harvest";
 import { workerBody } from "creeps";
 import creepRoles from "creeps/roles";
 import { SafeSourceMemory } from "types";
