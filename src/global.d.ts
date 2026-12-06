@@ -1,6 +1,8 @@
 import type { CreepRoleName } from "./creeps/roles";
 import type { CreepStateName } from "./creeps/states";
 import type { KeeperLairMemory, SafeSourceMemory, TowerMemory } from "./types";
+import { DrainTarget } from "creeps/states/draining";
+import { BodySet } from "creeps";
 import { Priority } from "utils";
 
 declare global {
@@ -8,13 +10,15 @@ declare global {
 
   interface CreepMemory {
     role: CreepRoleName;
+    bodySet: BodySet;
     state: CreepStateName;
     enabled: boolean;
     source?: Id<Source>;
     transferTarget?: Id<StructureExtension | StructureSpawn | StructureTower | StructureContainer | StructureStorage>;
     constructionSite?: Id<ConstructionSite>;
     structureToRepair?: Id<Structure>;
-    drainTarget?: Id<StructureContainer | StructureSpawn | StructureExtension | Ruin>;
+    drainTarget?: Id<DrainTarget>;
+    pickupTarget?: Id<Resource<ResourceConstant>>;
     spawnPriority: Priority;
   }
 
@@ -26,6 +30,7 @@ declare global {
     roadsConstructed?: boolean;
     spawns: { [name: string]: SpawnMemory };
     extentionCount: number;
+    emergency: boolean;
   }
 }
 

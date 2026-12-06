@@ -1,5 +1,4 @@
 import { minBy } from "./utils";
-import type { PositionMemory } from "./types";
 
 export default class ConstructionController {
   private readonly room: Room;
@@ -22,7 +21,7 @@ export default class ConstructionController {
 
     spawns.forEach(spawn => {
       sources.forEach(source => {
-        const closestFreeSpot = minBy(source.freeSpots, spot => spawn.pos.getRangeTo(spot.x, spot.y)) as PositionMemory;
+        const closestFreeSpot = minBy(source.freeSpots, spot => spawn.pos.getRangeTo(spot.x, spot.y)) as RoomPosition;
         const closestPosition = this.room.getPositionAt(closestFreeSpot.x, closestFreeSpot.y) as RoomPosition;
         const direction = closestPosition.getDirectionTo(spawn.pos);
         const from = spawn.pos;
@@ -50,7 +49,7 @@ export default class ConstructionController {
   }
 }
 
-function positionPlusDirection(position: PositionMemory, direction: DirectionConstant, factor?: number): RoomPosition {
+function positionPlusDirection(position: RoomPosition, direction: DirectionConstant, factor?: number): RoomPosition {
   const amount = factor ?? 1;
   switch (direction) {
     case TOP:

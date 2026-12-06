@@ -2,13 +2,12 @@ import CreepController from "../creeps/controller";
 import ConstructionController from "../room.controller.construction";
 import RoomParser from "../room.parser";
 import TowerController from "../tower.controller";
-import { activities, Activity } from "./activity";
-import creepTypes from "creeps/types";
+import { activities, Activity } from "./activities";
 
 export default class RoomController {
   public readonly room: Room;
   private readonly parser: RoomParser;
-  private readonly activities: Activity[] = [activities.harvest, activities.spend];
+  private readonly activities: Activity[] = [activities.harvest, activities.spend, activities.emergencyResolve];
   private readonly constructionController: ConstructionController;
   private readonly spawn: StructureSpawn;
 
@@ -44,7 +43,7 @@ export default class RoomController {
     }
 
     const [name, memory] = _.max(waiting, ([, creepMemory]) => creepMemory.spawnPriority);
-    return this.spawn.spawnCreep(creepTypes.worker.bodySet(this.room).value, name, { memory });
+    return this.spawn.spawnCreep(memory.bodySet.value, name, { memory });
   }
 
   private controll(): void {

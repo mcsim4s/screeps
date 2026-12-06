@@ -9,11 +9,6 @@ const builder: CreepRole = {
     if (creep.store.getUsedCapacity() === 0) {
       return states.draining.findTarget(creep) ? states.draining : states.waiting;
     }
-
-    const controller = creep.room.controller as StructureController;
-    if (controller.ticksToDowngrade < 300) {
-      return states.upgrading;
-    }
     if (states.repairing.findTarget(creep)) {
       return states.repairing;
     }

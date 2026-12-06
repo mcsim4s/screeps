@@ -6,11 +6,12 @@ import repairing from "./repairing";
 import transfering from "./transfering";
 import upgrading from "./upgrading";
 import waiting from "./waiting";
+import picking from "./picking";
 
 export { CREEP_STATE_RESULTS, type CreepStateResult } from "./result";
 
 export type CreepStateName =
-  "harvesting" | "transfering" | "building" | "upgrading" | "repairing" | "draining" | "waiting";
+  "harvesting" | "transfering" | "building" | "upgrading" | "repairing" | "draining" | "waiting" | "picking";
 
 export interface CreepState {
   name: CreepStateName;
@@ -30,7 +31,8 @@ const states = {
   upgrading,
   repairing,
   draining,
-  waiting
+  waiting,
+  picking
 };
 
 export default states;

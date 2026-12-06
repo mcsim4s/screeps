@@ -1,8 +1,8 @@
 import { CREEP_STATE_RESULTS } from "./result";
-import type { TargetingCreepState } from "./index";
+import { TargetingCreepState } from ".";
 
 type DrainStructure = StructureContainer | StructureSpawn | StructureExtension;
-type DrainTarget = DrainStructure | Ruin;
+export type DrainTarget = DrainStructure | Ruin;
 
 const name = "draining";
 
@@ -56,7 +56,7 @@ const draining: TargetingCreepState<DrainTarget> = {
     const target = Game.getObjectById(creep.memory.drainTarget as Id<DrainTarget>);
     const targetEnergy = target?.store.getUsedCapacity(RESOURCE_ENERGY);
 
-    if (creep.store.getFreeCapacity(RESOURCE_ENERGY) === 0 || !target || targetEnergy === 0 || targetEnergy === 1) {
+    if (creep.store.getFreeCapacity(RESOURCE_ENERGY) === 0 || !target || targetEnergy === 0) {
       delete creep.memory.drainTarget;
       return CREEP_STATE_RESULTS.ENDS;
     }

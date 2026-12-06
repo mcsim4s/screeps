@@ -1,9 +1,4 @@
-export interface CreepTypeDefinition {
-  name: string;
-  bodySet(room: Room): BodySet;
-}
-
-class BodySet {
+export class BodySet {
   public value: BodyPartConstant[];
   public counts: { [part in BodyPartConstant]?: number };
 
@@ -13,22 +8,7 @@ class BodySet {
   }
 }
 
-class CreepType implements CreepTypeDefinition {
-  public readonly name: string;
-  public readonly bodySet: (room: Room) => BodySet;
-
-  public constructor(name: string, bodySet: (room: Room) => BodySet) {
-    this.name = name;
-    this.bodySet = bodySet;
-  }
-}
-
-const worker = new CreepType("worker", (room: Room): BodySet => {
-  const emergency = !Object.keys(Game.creeps).some(name => name.startsWith(`${room.name}_harvester`));
-  if (emergency) {
-    return new BodySet([WORK, MOVE, MOVE, CARRY, CARRY]);
-  }
-
+export function workerBody(room: Room): BodySet {
   const capacity = Math.min(room.energyCapacityAvailable, 3000);
   let result: BodyPartConstant[] = [];
   let cost = 0;
@@ -49,10 +29,4 @@ const worker = new CreepType("worker", (room: Room): BodySet => {
   }
 
   return new BodySet(result);
-});
-
-const creepTypes = {
-  worker
-};
-
-export default creepTypes;
+}

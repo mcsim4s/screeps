@@ -1,4 +1,4 @@
-import type { KeeperLairMemory, PositionMemory, SafeSourceMemory } from "./types";
+import type { KeeperLairMemory, SafeSourceMemory } from "./types";
 
 export default class RoomParser {
   private readonly room: Room;
@@ -8,6 +8,7 @@ export default class RoomParser {
   }
 
   public loop(): void {
+    this.room.memory.emergency = this.isEmergency();
     if (!this.room.memory.creeps) {
       this.room.memory.creeps = {};
     }
@@ -108,16 +109,16 @@ export default class RoomParser {
     });
   }
 
-  private lookForFreeSpotsAround(sourcePosition: RoomPosition): PositionMemory[] {
-    const positions: PositionMemory[] = [
-      { x: sourcePosition.x - 1, y: sourcePosition.y - 1, roomName: sourcePosition.roomName },
-      { x: sourcePosition.x, y: sourcePosition.y - 1, roomName: sourcePosition.roomName },
-      { x: sourcePosition.x + 1, y: sourcePosition.y - 1, roomName: sourcePosition.roomName },
-      { x: sourcePosition.x - 1, y: sourcePosition.y, roomName: sourcePosition.roomName },
-      { x: sourcePosition.x + 1, y: sourcePosition.y, roomName: sourcePosition.roomName },
-      { x: sourcePosition.x - 1, y: sourcePosition.y + 1, roomName: sourcePosition.roomName },
-      { x: sourcePosition.x, y: sourcePosition.y + 1, roomName: sourcePosition.roomName },
-      { x: sourcePosition.x + 1, y: sourcePosition.y + 1, roomName: sourcePosition.roomName }
+  private lookForFreeSpotsAround(sourcePosition: RoomPosition): RoomPosition[] {
+    const positions: RoomPosition[] = [
+      new RoomPosition(sourcePosition.x - 1, sourcePosition.y - 1, sourcePosition.roomName),
+      new RoomPosition(sourcePosition.x, sourcePosition.y - 1, sourcePosition.roomName),
+      new RoomPosition(sourcePosition.x + 1, sourcePosition.y - 1, sourcePosition.roomName),
+      new RoomPosition(sourcePosition.x - 1, sourcePosition.y, sourcePosition.roomName),
+      new RoomPosition(sourcePosition.x + 1, sourcePosition.y, sourcePosition.roomName),
+      new RoomPosition(sourcePosition.x - 1, sourcePosition.y + 1, sourcePosition.roomName),
+      new RoomPosition(sourcePosition.x, sourcePosition.y + 1, sourcePosition.roomName),
+      new RoomPosition(sourcePosition.x + 1, sourcePosition.y + 1, sourcePosition.roomName)
     ];
 
     return positions.filter(position => this.room.getTerrain().get(position.x, position.y) !== TERRAIN_MASK_WALL);
@@ -137,5 +138,17 @@ export default class RoomParser {
         pos: tower.pos
       };
     }
+  }
+
+  private isEmergency() {
+    return this.allHarvestersAreDead() || this.room.controller.ticksToDowngrade < 300;
+  }
+
+  private allHarvestersAreDead(): boolean {
+    const roomCreeps = this.room.memory.creeps ?? {};
+
+    return Object.entries(roomCreeps)
+      .filter(([, memory]) => memory.role === "harvester" && memory.enabled)
+      .every(([creepName]) => !Game.creeps[creepName]);
   }
 }

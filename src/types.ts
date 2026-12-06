@@ -1,22 +1,16 @@
-export interface PositionMemory {
-  x: number;
-  y: number;
-  roomName: string;
-}
-
 export interface KeeperLairMemory {
   id: Id<StructureKeeperLair>;
-  pos: PositionMemory;
+  pos: RoomPosition;
 }
 
 export interface SafeSourceMemory {
   id: Id<Source>;
-  pos: PositionMemory;
-  freeSpots: PositionMemory[];
+  pos: RoomPosition;
+  freeSpots: RoomPosition[];
   path: PathFinderPath;
 }
 
 export interface TowerMemory {
   id: Id<StructureTower>;
-  pos: PositionMemory;
+  pos: RoomPosition;
 }

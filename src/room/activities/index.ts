@@ -1,18 +1,11 @@
-import { priority } from "../utils";
-import creepTypes from "creeps/types";
+import { priority } from "../../utils";
+import { ACTIVITY_NAMES, planCreep, type Activity, type ActivityName } from "./activity";
+import EmergencyResolve from "./emergency_resolve";
+import { workerBody } from "creeps";
 import creepRoles from "creeps/roles";
 import { SafeSourceMemory } from "types";
 
-export const ACTIVITY_NAMES = {
-  harvest: "harvest",
-  spend: "spend"
-} as const;
-export type ActivityName = (typeof ACTIVITY_NAMES)[keyof typeof ACTIVITY_NAMES];
-
-export interface Activity {
-  name: ActivityName;
-  loop(room: Room): void;
-}
+export { ACTIVITY_NAMES, planCreep, type Activity, type ActivityName } from "./activity";
 
 class SimpleHarvest implements Activity {
   public name: ActivityName = ACTIVITY_NAMES.harvest;
@@ -28,7 +21,8 @@ class SimpleHarvest implements Activity {
           state: creepRoles.harvester.initialState,
           source: source.id,
           enabled: true,
-          spawnPriority: priority.HIGH
+          spawnPriority: priority.HIGH,
+          bodySet: workerBody(room)
         };
         planCreep(room, name, harvester);
       }
@@ -36,7 +30,7 @@ class SimpleHarvest implements Activity {
   }
 
   private workerDemand(room: Room, source: SafeSourceMemory): number {
-    const worker = creepTypes.worker.bodySet(room);
+    const worker = workerBody(room);
     const [work, carry, move] = [worker.counts[WORK] ?? 0, worker.counts[CARRY] ?? 0, worker.counts[MOVE] ?? 0];
     if (work === 0 || carry === 0 || move === 0) return 0;
 
@@ -54,8 +48,6 @@ class SimpleHarvest implements Activity {
   }
 }
 
-const harvest: Activity = new SimpleHarvest();
-
 const spend: Activity = {
   name: ACTIVITY_NAMES.spend,
   loop(room: Room): void {
@@ -65,24 +57,16 @@ const spend: Activity = {
         role: creepRoles.builder.name,
         state: creepRoles.builder.initialState,
         enabled: true,
-        spawnPriority: priority.MEDIUM
+        spawnPriority: priority.MEDIUM,
+        bodySet: workerBody(room)
       };
       planCreep(room, name, builder);
     }
   }
 };
 
-function planCreep(room: Room, name: string, creep: CreepMemory): void {
-  const plannedCreeps = room.memory.creeps;
-  if (!plannedCreeps[name]) {
-    plannedCreeps[name] = creep;
-  } else {
-    plannedCreeps[name].enabled = true;
-    plannedCreeps[name].spawnPriority = Math.max(plannedCreeps[name].spawnPriority, creep.spawnPriority);
-  }
-}
-
-export const activities: { [name: string]: Activity } = {
-  [ACTIVITY_NAMES.harvest]: harvest,
-  [ACTIVITY_NAMES.spend]: spend
-} satisfies { [name in ActivityName]: Activity };
+export const activities = {
+  harvest: new SimpleHarvest(),
+  spend,
+  emergencyResolve: new EmergencyResolve()
+};
