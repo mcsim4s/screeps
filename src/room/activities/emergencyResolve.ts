@@ -1,10 +1,11 @@
-import { Activity, ACTIVITY_NAMES, planCreep } from "./activity";
+import { planCreep } from "./activity";
+import type { Activity, ActivityName } from "./index";
 import { minBy, priority } from "utils";
 import creepRoles from "creeps/roles";
 import { BodySet } from "creeps";
 
 export default class EmergencyResolve implements Activity {
-  public name = ACTIVITY_NAMES.emergencyResolve;
+  public readonly name: ActivityName = "emergencyResolve";
 
   public loop(room: Room): void {
     if (room.memory.emergency) {

@@ -1,55 +1,14 @@
 import { priority } from "../../utils";
-import { ACTIVITY_NAMES, planCreep, type Activity, type ActivityName } from "./activity";
-import EmergencyResolve from "./emergency_harvest";
+import { planCreep } from "./activity";
+import EmergencyResolve from "./emergencyResolve";
+import { SimpleHarvest } from "./harvesting";
 import { workerBody } from "creeps";
 import creepRoles from "creeps/roles";
-import { SafeSourceMemory } from "types";
 
-export { ACTIVITY_NAMES, planCreep, type Activity, type ActivityName } from "./activity";
-
-class SimpleHarvest implements Activity {
-  public name: ActivityName = ACTIVITY_NAMES.harvest;
-
-  public loop(room: Room): void {
-    const sources = room.memory.safeSources ?? [];
-
-    sources.forEach((source, sourceIndex) => {
-      for (let spotIndex = 0; spotIndex < this.workerDemand(room, source); spotIndex += 1) {
-        const name = `${room.name}_${creepRoles.harvester.name}_${sourceIndex}_${spotIndex}`;
-        const harvester = {
-          role: creepRoles.harvester.name,
-          state: creepRoles.harvester.initialState,
-          source: source.id,
-          enabled: true,
-          spawnPriority: priority.HIGH,
-          bodySet: workerBody(room)
-        };
-        planCreep(room, name, harvester);
-      }
-    });
-  }
-
-  private workerDemand(room: Room, source: SafeSourceMemory): number {
-    const worker = workerBody(room);
-    const [work, carry, move] = [worker.counts[WORK] ?? 0, worker.counts[CARRY] ?? 0, worker.counts[MOVE] ?? 0];
-    if (work === 0 || carry === 0 || move === 0) return 0;
-
-    const forwardTicks = Math.max(source.path.path.length, (work * source.path.cost) / move / 2);
-    const backTicks = Math.max(source.path.path.length, ((work + carry) * source.path.cost) / move / 2);
-    const harvestTicks = (carry * 50) / work / 2;
-    const roundTrip = forwardTicks + backTicks + harvestTicks;
-    const fullTrips = 300 / roundTrip;
-
-    console.log(
-      `[${source.id}]: ${forwardTicks} -> ${harvestTicks.toFixed(1)} -> ${backTicks} : $${((carry * 50) / roundTrip).toFixed(1)} e/tick`
-    );
-
-    return Math.min(Math.max(1, Math.ceil(3000 / (carry * 50 * fullTrips))), source.freeSpots.length);
-  }
-}
+export { planCreep } from "./activity";
 
 const spend: Activity = {
-  name: ACTIVITY_NAMES.spend,
+  name: "spend",
   loop(room: Room): void {
     for (let index = 0; index < 3; index += 1) {
       const name = `${room.name}_${creepRoles.builder.name}_${index}`;
@@ -70,3 +29,10 @@ export const activities = {
   spend,
   emergencyResolve: new EmergencyResolve()
 };
+
+export type ActivityName = keyof typeof activities;
+
+export interface Activity {
+  readonly name: ActivityName;
+  loop(room: Room): void;
+}

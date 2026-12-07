@@ -18,22 +18,13 @@ function structureWithEnergy(creep: Creep, structureType: StructureConstant, lim
   });
 }
 
-function allHarvestersAreAlive(creep: Creep): boolean {
-  const roomCreeps = creep.room.memory.creeps ?? {};
-
-  return !Object.entries(roomCreeps).some(
-    ([creepName, memory]) => memory.role === "harvester" && memory.enabled && !Game.creeps[creepName]
-  );
-}
-
 function findTarget(creep: Creep): DrainTarget | null {
   const target =
     creep.pos.findClosestByPath(FIND_RUINS, {
       filter: ruin => ruin.store.getUsedCapacity(RESOURCE_ENERGY) > 0
     }) ??
     structureWithEnergy(creep, STRUCTURE_CONTAINER, 0) ??
-    structureWithEnergy(creep, STRUCTURE_STORAGE, 0) ??
-    (allHarvestersAreAlive(creep) ? structureWithEnergy(creep, STRUCTURE_SPAWN, 50) : null);
+    structureWithEnergy(creep, STRUCTURE_STORAGE, 0);
 
   if (target) {
     creep.memory.drainTarget = target.id;

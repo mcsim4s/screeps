@@ -1,17 +1,18 @@
 import { CREEP_STATE_RESULTS } from "./result";
 import type { TargetingCreepState } from "./index";
 
-type TransferTarget = StructureExtension | StructureSpawn | StructureTower | StructureContainer | StructureStorage;
+type TransferTarget =
+  StructureExtension | StructureSpawn | StructureTower | StructureContainer | StructureStorage | Creep;
 
 const name = "transfering";
 
 function findStructure(creep: Creep, structureType: StructureConstant): TransferTarget | null {
-  return creep.pos.findClosestByPath<TransferTarget>(FIND_STRUCTURES, {
+  return creep.pos.findClosestByPath(FIND_STRUCTURES, {
     filter: structure =>
       structure.structureType === structureType &&
       "store" in structure &&
       structure.store.getFreeCapacity(RESOURCE_ENERGY) > 0
-  });
+  }) as TransferTarget;
 }
 
 function findTarget(creep: Creep): TransferTarget | null {
@@ -20,7 +21,10 @@ function findTarget(creep: Creep): TransferTarget | null {
     findStructure(creep, STRUCTURE_SPAWN) ??
     findStructure(creep, STRUCTURE_TOWER) ??
     findStructure(creep, STRUCTURE_CONTAINER) ??
-    findStructure(creep, STRUCTURE_STORAGE);
+    findStructure(creep, STRUCTURE_STORAGE) ??
+    creep.pos.findClosestByPath(FIND_MY_CREEPS, {
+      filter: builder => builder.memory.role === "builder" && builder.store.getFreeCapacity() > 50
+    });
 
   if (target) {
     creep.memory.transferTarget = target.id;
@@ -44,6 +48,7 @@ const transfering: TargetingCreepState<TransferTarget> = {
     if (
       creep.store.getUsedCapacity(RESOURCE_ENERGY) === 0 ||
       !target ||
+      (target instanceof Creep && target.store.getFreeCapacity(RESOURCE_ENERGY) <= 50) ||
       target.store.getFreeCapacity(RESOURCE_ENERGY) === 0
     ) {
       delete creep.memory.transferTarget;

@@ -14,6 +14,7 @@ const harvesting: CreepState = {
   },
 
   checkEnds(creep: Creep) {
+    if (creep.store.getCapacity() === 0) return CREEP_STATE_RESULTS.CONTINUES;
     return creep.store.getFreeCapacity(RESOURCE_ENERGY) === 0
       ? CREEP_STATE_RESULTS.ENDS
       : CREEP_STATE_RESULTS.CONTINUES;

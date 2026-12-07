@@ -9,9 +9,6 @@ export default class RoomParser {
 
   public loop(): void {
     this.room.memory.emergency = this.isEmergency();
-    if (!this.room.memory.creeps) {
-      this.room.memory.creeps = {};
-    }
     if (!this.room.memory.spawns || Game.time % 100 === 0) {
       this.findSpawns();
     }
@@ -145,10 +142,10 @@ export default class RoomParser {
   }
 
   private allHarvestersAreDead(): boolean {
-    const roomCreeps = this.room.memory.creeps ?? {};
+    const roomCreeps = Object.values(Game.creeps).filter(c => c.room.name === this.room.name);
 
-    return Object.entries(roomCreeps)
-      .filter(([, memory]) => memory.role === "harvester" && memory.enabled)
-      .every(([creepName]) => !Game.creeps[creepName]);
+    return (
+      !roomCreeps.some(c => c.memory.role === "harvester") || !roomCreeps.some(c => c.memory.role === "harvestHauler")
+    );
   }
 }

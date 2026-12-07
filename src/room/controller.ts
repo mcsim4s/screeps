@@ -1,4 +1,3 @@
-import CreepController from "../creeps/controller";
 import ConstructionController from "../room.controller.construction";
 import RoomParser from "../room.parser";
 import TowerController from "../tower.controller";
@@ -27,15 +26,14 @@ export default class RoomController {
 
   private plan(): void {
     this.constructionController.loop();
-    //Reset demand before planning
-    Object.values(this.room.memory.creeps).forEach(plan => (plan.enabled = false));
+    this.room.spawnQueue = {};
     this.activities.forEach(activity => activity.loop(this.room));
   }
 
   private spawnCreeps(): number {
-    const plannedCreeps = this.room.memory.creeps ?? {};
+    const plannedCreeps = this.room.spawnQueue ?? {};
     const waiting = _(Object.entries(plannedCreeps))
-      .filter(([creepName, creep]) => creep.enabled && !Game.creeps[creepName])
+      .filter(([creepName]) => !Game.creeps[creepName])
       .value();
 
     if (waiting.length === 0) {
@@ -47,14 +45,6 @@ export default class RoomController {
   }
 
   private controll(): void {
-    const plannedCreeps = this.room.memory.creeps ?? {};
-    for (const creepName in plannedCreeps) {
-      const creep = Game.creeps[creepName];
-      if (creep) {
-        new CreepController(creep).loop();
-      }
-    }
-
     const towers = this.room.memory.towers ?? {};
     for (const towerId in towers) {
       const tower = Game.structures[towerId] as StructureTower;
@@ -65,7 +55,7 @@ export default class RoomController {
   public static init(): RoomController[] {
     const roomsToClear: string[] = [];
     const controllers: RoomController[] = [];
-    for (const [name, memory] of Object.entries(Memory.rooms)) {
+    for (const [name, memory] of Object.entries(Memory.rooms || {})) {
       // Stale rooms
       if (!memory.spawns || Object.keys(memory.spawns).every(s => !Game.spawns[s]) || !Game.rooms[name]) {
         roomsToClear.push(name);

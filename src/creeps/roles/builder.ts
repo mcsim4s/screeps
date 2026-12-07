@@ -7,7 +7,11 @@ const builder: CreepRole = {
 
   nextState(creep: Creep) {
     if (creep.store.getUsedCapacity() === 0) {
-      return states.draining.findTarget(creep) ? states.draining : states.waiting;
+      return states.draining.findTarget(creep)
+        ? states.draining
+        : states.picking.findTarget(creep)
+          ? states.picking
+          : states.waiting;
     }
     if (states.repairing.findTarget(creep)) {
       return states.repairing;

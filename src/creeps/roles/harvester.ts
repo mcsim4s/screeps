@@ -5,23 +5,8 @@ const harvester: CreepRole = {
   name: "harvester",
   initialState: states.harvesting.name,
 
-  nextState(creep: Creep) {
-    if (creep.store.getUsedCapacity() === 0) {
-      return states.harvesting;
-    }
-    if (states.transfering.findTarget(creep)) {
-      return states.transfering;
-    }
-    if (creep.memory.state === states.transfering.name) {
-      return states.waiting;
-    }
-    if (states.repairing.findTarget(creep)) {
-      return states.repairing;
-    }
-    if (states.building.findTarget(creep)) {
-      return states.building;
-    }
-    return states.upgrading;
+  nextState() {
+    return states.harvesting;
   }
 };
 

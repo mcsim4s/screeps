@@ -1,3 +1,8 @@
+import { CreepRoleName } from "./roles";
+import { CreepStateName } from "./states";
+import { DrainTarget } from "./states/draining";
+import { Priority } from "utils";
+
 export class BodySet {
   public value: BodyPartConstant[];
   public counts: { [part in BodyPartConstant]?: number };
@@ -6,6 +11,19 @@ export class BodySet {
     this.value = value;
     this.counts = _.countBy(value);
   }
+}
+
+export interface CreepBluePrint {
+  role: CreepRoleName;
+  bodySet: BodySet;
+  state: CreepStateName;
+  source?: Id<Source>;
+  transferTarget?: Id<StructureExtension | StructureSpawn | StructureTower | StructureContainer | StructureStorage>;
+  constructionSite?: Id<ConstructionSite>;
+  structureToRepair?: Id<Structure>;
+  drainTarget?: Id<DrainTarget>;
+  pickupTarget?: Id<Resource<ResourceConstant>>;
+  spawnPriority: Priority;
 }
 
 export function workerBody(room: Room): BodySet {

@@ -1,22 +1,10 @@
-export const ACTIVITY_NAMES = {
-  emergencyResolve: "emergency_resolve",
-  harvest: "harvest",
-  spend: "spend"
-} as const;
-export type ActivityName = (typeof ACTIVITY_NAMES)[keyof typeof ACTIVITY_NAMES];
+import { CreepBluePrint } from "creeps";
 
-export interface Activity {
-  name: ActivityName;
-  loop(room: Room): void;
-}
-
-export function planCreep(room: Room, name: string, creep: CreepMemory): void {
-  const plannedCreeps = room.memory.creeps;
-  if (!plannedCreeps[name]) {
-    plannedCreeps[name] = creep;
+export function planCreep(room: Room, name: string, creep: CreepBluePrint): void {
+  if (!room.spawnQueue[name]) {
+    room.spawnQueue[name] = creep;
   } else {
-    plannedCreeps[name].bodySet = creep.bodySet;
-    plannedCreeps[name].enabled = true;
-    plannedCreeps[name].spawnPriority = Math.max(plannedCreeps[name].spawnPriority, creep.spawnPriority);
+    room.spawnQueue[name].bodySet = creep.bodySet;
+    room.spawnQueue[name].spawnPriority = Math.max(room.spawnQueue[name].spawnPriority, creep.spawnPriority);
   }
 }

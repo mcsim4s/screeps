@@ -17,7 +17,8 @@
     "watch": "rollup -cw rollup.config.mjs --environment DEST:main",
     "watch-pserver": "rollup -cw rollup.config.mjs --environment DEST:pserver",
     "watch-season": "rollup -cw rollup.config.mjs --environment DEST:season",
-    "watch-sim": "rollup -cw rollup.config.mjs --environment DEST:sim"
+    "watch-sim": "rollup -cw rollup.config.mjs --environment DEST:sim",
+    "client": "node scripts/client.mjs"
   },
   "devDependencies": {
     "@admon-dev/rollup-plugin-screeps": "^0.2.4",
@@ -36,6 +37,7 @@
     "rollup": "^4.69.1",
     "rollup-plugin-clear": "^2.0.7",
     "rollup-plugin-typescript2": "^0.37.0",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "screeps-steamless-client": "^1.2.1"
   }
 }
