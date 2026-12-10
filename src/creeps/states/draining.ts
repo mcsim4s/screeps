@@ -18,19 +18,19 @@ function structureWithEnergy(creep: Creep, structureType: StructureConstant, lim
   });
 }
 
-function findTarget(creep: Creep): DrainTarget | null {
+function findTarget(creep: Creep): DrainTarget | undefined {
   const target =
     creep.pos.findClosestByPath(FIND_RUINS, {
       filter: ruin => ruin.store.getUsedCapacity(RESOURCE_ENERGY) > 0
     }) ??
-    structureWithEnergy(creep, STRUCTURE_CONTAINER, 0) ??
-    structureWithEnergy(creep, STRUCTURE_STORAGE, 0);
+    structureWithEnergy(creep, STRUCTURE_STORAGE, 0) ??
+    structureWithEnergy(creep, STRUCTURE_CONTAINER, 0);
 
   if (target) {
     creep.memory.drainTarget = target.id;
   }
 
-  return target;
+  return target ?? undefined;
 }
 
 const draining: TargetingCreepState<DrainTarget> = {

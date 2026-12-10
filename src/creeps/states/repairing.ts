@@ -3,7 +3,7 @@ import type { TargetingCreepState } from "./index";
 
 const name = "repairing";
 
-function findTarget(creep: Creep): AnyStructure | null {
+function findTarget(creep: Creep): AnyStructure | undefined {
   const structureToRepair = creep.pos.findClosestByPath(FIND_STRUCTURES, {
     filter: structure =>
       structure.hits / structure.hitsMax < 0.5 &&
@@ -15,7 +15,7 @@ function findTarget(creep: Creep): AnyStructure | null {
     creep.memory.structureToRepair = structureToRepair.id;
   }
 
-  return structureToRepair;
+  return structureToRepair ?? undefined;
 }
 
 const repairing: TargetingCreepState<AnyStructure> = {

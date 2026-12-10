@@ -8,7 +8,7 @@ declare global {
   interface CreepMemory {
     role: CreepRoleName;
     state: CreepStateName;
-    source?: Id<Source>;
+    source?: SafeSourceMemory;
     transferTarget?: Id<
       StructureExtension | StructureSpawn | StructureTower | StructureContainer | StructureStorage | Creep
     >;

@@ -1,4 +1,5 @@
 import type { KeeperLairMemory, SafeSourceMemory } from "./types";
+import { minBy, neighbours } from "./utils";
 
 export default class RoomParser {
   private readonly room: Room;
@@ -52,49 +53,35 @@ export default class RoomParser {
   }
 
   private findEnergySources(): void {
-    const spawns = this.room.find(FIND_MY_STRUCTURES, {
-      filter: structure => structure.structureType === STRUCTURE_SPAWN
-    });
-    if (spawns.length === 0) return;
-    const spawn = spawns[0];
     this.room.memory.safeSources = this.room
       .find(FIND_SOURCES, {
         filter: source => !this.findLairNearby(source)
       })
-      .map((source): SafeSourceMemory => ({
-        id: source.id,
-        pos: source.pos,
-        freeSpots: this.lookForFreeSpotsAround(source.pos),
-        path: PathFinder.search(
-          spawn.pos,
-          { pos: source.pos, range: 1 },
-          {
-            plainCost: 2,
-            swampCost: 10,
-            roomCallback(roomName) {
-              const room = Game.rooms[roomName];
-              if (!room) {
-                return false;
-              }
+      .map((source): SafeSourceMemory => {
+        const freeSpots = this.lookForFreeSpotsAround(source.pos);
+        return {
+          id: source.id,
+          pos: source.pos,
+          freeSpots,
+          storageSpot: this.findStorageSpot(freeSpots)
+        };
+      });
+  }
 
-              const costs = new PathFinder.CostMatrix();
-              room.find(FIND_STRUCTURES).forEach(structure => {
-                if (structure.structureType === STRUCTURE_ROAD) {
-                  costs.set(structure.pos.x, structure.pos.y, 1);
-                }
-                if (
-                  structure.structureType === STRUCTURE_EXTENSION ||
-                  structure.structureType === STRUCTURE_WALL ||
-                  structure.structureType === STRUCTURE_TOWER
-                ) {
-                  costs.set(structure.pos.x, structure.pos.y, 255);
-                }
-              });
-              return costs;
-            }
-          }
-        )
-      }));
+  private findStorageSpot(freeSpots: RoomPosition[]): RoomPosition {
+    const spawn = this.room.find(FIND_MY_SPAWNS)[0];
+    const terrain = Game.map.getRoomTerrain(spawn.room.name);
+    const allNeighbours = freeSpots
+      .flatMap(spot => neighbours(spot))
+      .filter(candidate => candidate.roomName === spawn.room.name)
+      .filter(candidate => terrain.get(candidate.x, candidate.y) !== TERRAIN_MASK_WALL)
+      .filter(candidate => !freeSpots.find(p => p.x === candidate.x && p.y === candidate.y));
+
+    const closest = minBy(allNeighbours, n => {
+      const path = PathFinder.search(spawn.pos, n);
+      return path.incomplete ? Infinity : path.cost;
+    });
+    return closest as RoomPosition;
   }
 
   private findLairNearby(source: Source): KeeperLairMemory | undefined {
@@ -107,18 +94,11 @@ export default class RoomParser {
   }
 
   private lookForFreeSpotsAround(sourcePosition: RoomPosition): RoomPosition[] {
-    const positions: RoomPosition[] = [
-      new RoomPosition(sourcePosition.x - 1, sourcePosition.y - 1, sourcePosition.roomName),
-      new RoomPosition(sourcePosition.x, sourcePosition.y - 1, sourcePosition.roomName),
-      new RoomPosition(sourcePosition.x + 1, sourcePosition.y - 1, sourcePosition.roomName),
-      new RoomPosition(sourcePosition.x - 1, sourcePosition.y, sourcePosition.roomName),
-      new RoomPosition(sourcePosition.x + 1, sourcePosition.y, sourcePosition.roomName),
-      new RoomPosition(sourcePosition.x - 1, sourcePosition.y + 1, sourcePosition.roomName),
-      new RoomPosition(sourcePosition.x, sourcePosition.y + 1, sourcePosition.roomName),
-      new RoomPosition(sourcePosition.x + 1, sourcePosition.y + 1, sourcePosition.roomName)
-    ];
-
-    return positions.filter(position => this.room.getTerrain().get(position.x, position.y) !== TERRAIN_MASK_WALL);
+    return neighbours(sourcePosition).filter(
+      position =>
+        Game.map.getRoomTerrain(position.roomName).get(position.x, position.y) !== TERRAIN_MASK_WALL &&
+        position.roomName === sourcePosition.roomName
+    );
   }
 
   private findTowers(): void {
@@ -144,8 +124,6 @@ export default class RoomParser {
   private allHarvestersAreDead(): boolean {
     const roomCreeps = Object.values(Game.creeps).filter(c => c.room.name === this.room.name);
 
-    return (
-      !roomCreeps.some(c => c.memory.role === "harvester") || !roomCreeps.some(c => c.memory.role === "harvestHauler")
-    );
+    return !roomCreeps.some(c => c.memory.role === "harvester"); // || !roomCreeps.some(c => c.memory.role === "hauler");
   }
 }

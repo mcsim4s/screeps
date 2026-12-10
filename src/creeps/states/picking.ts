@@ -5,7 +5,7 @@ const name = "picking";
 
 type DroppedResource = Resource<ResourceConstant>;
 
-function findTarget(creep: Creep): DroppedResource | null {
+function findTarget(creep: Creep): DroppedResource | undefined {
   const target = creep.pos.findClosestByPath(FIND_DROPPED_RESOURCES, {
     filter: resource => resource.resourceType === RESOURCE_ENERGY
   });
@@ -14,7 +14,7 @@ function findTarget(creep: Creep): DroppedResource | null {
     creep.memory.pickupTarget = target.id;
   }
 
-  return target;
+  return target ?? undefined;
 }
 
 const picking: TargetingCreepState<DroppedResource> = {

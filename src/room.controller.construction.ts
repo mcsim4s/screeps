@@ -1,4 +1,4 @@
-import { minBy } from "./utils";
+import { minBy, offsetByDirection } from "./utils";
 
 export default class ConstructionController {
   private readonly room: Room;
@@ -8,7 +8,7 @@ export default class ConstructionController {
   }
 
   public loop(): void {
-    const controller = this.room.controller as StructureController;
+    const controller = this.room.controller;
     if (controller.level >= 2 && !this.room.memory.roadsConstructed) {
       this.constructRoads();
       this.room.memory.roadsConstructed = true;
@@ -25,7 +25,7 @@ export default class ConstructionController {
         const closestPosition = this.room.getPositionAt(closestFreeSpot.x, closestFreeSpot.y) as RoomPosition;
         const direction = closestPosition.getDirectionTo(spawn.pos);
         const from = spawn.pos;
-        let to = positionPlusDirection(closestFreeSpot, direction, 2);
+        let to = offsetByDirection(closestFreeSpot, direction, 2);
 
         if (this.room.getTerrain().get(to.x, to.y) === TERRAIN_MASK_WALL) {
           to = closestPosition;
@@ -46,29 +46,5 @@ export default class ConstructionController {
         });
       });
     });
-  }
-}
-
-function positionPlusDirection(position: RoomPosition, direction: DirectionConstant, factor?: number): RoomPosition {
-  const amount = factor ?? 1;
-  switch (direction) {
-    case TOP:
-      return new RoomPosition(position.x, position.y - amount, position.roomName);
-    case TOP_RIGHT:
-      return new RoomPosition(position.x + amount, position.y - amount, position.roomName);
-    case RIGHT:
-      return new RoomPosition(position.x + amount, position.y, position.roomName);
-    case BOTTOM_RIGHT:
-      return new RoomPosition(position.x + amount, position.y + amount, position.roomName);
-    case BOTTOM:
-      return new RoomPosition(position.x, position.y + amount, position.roomName);
-    case BOTTOM_LEFT:
-      return new RoomPosition(position.x - amount, position.y + amount, position.roomName);
-    case LEFT:
-      return new RoomPosition(position.x - amount, position.y, position.roomName);
-    case TOP_LEFT:
-      return new RoomPosition(position.x - amount, position.y - amount, position.roomName);
-    default:
-      throw new Error("Unknown direction");
   }
 }

@@ -31,7 +31,7 @@ export interface CreepState {
 }
 
 export interface TargetingCreepState<T extends RoomObject> extends CreepState {
-  findTarget(creep: Creep): T | null;
+  findTarget(creep: Creep): T | undefined;
 }
 
 export default states;

@@ -2,13 +2,13 @@ import type { CreepState, CreepStateName } from "../states";
 import builder from "./builder";
 import emergencyWorker from "./emergency_worker";
 import harvester from "./harvester";
-import harvestHauler from "./harvest_hauler";
+import hauler from "./hauler";
 
 const roles = {
   harvester,
   builder,
   emergencyWorker,
-  harvestHauler
+  hauler
 };
 
 export type CreepRoleName = keyof typeof roles;

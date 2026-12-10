@@ -21,7 +21,7 @@ export default {
     clear({ targets: ["dist"] }),
     resolve({ rootDir: "src" }),
     commonjs(),
-    typescript({ tsconfig: "./tsconfig.json", include: ["**/*.ts"], exclude: [] }),
+    typescript({ tsconfig: "./tsconfig.json", include: ["**/*.ts"], exclude: [], clean: true }),
     ...(destination ? [screeps({ config: "./screeps.json", destination })] : [])
   ]
 };

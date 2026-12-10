@@ -3,13 +3,13 @@ import type { TargetingCreepState } from "./index";
 
 const name = "building";
 
-function findTarget(creep: Creep): ConstructionSite | null {
+function findTarget(creep: Creep): ConstructionSite | undefined {
   const constructionSite = creep.pos.findClosestByPath(FIND_CONSTRUCTION_SITES);
   if (constructionSite) {
     creep.memory.constructionSite = constructionSite.id;
   }
 
-  return constructionSite;
+  return constructionSite ?? undefined;
 }
 
 const building: TargetingCreepState<ConstructionSite> = {

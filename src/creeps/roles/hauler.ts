@@ -1,0 +1,59 @@
+import states from "../states";
+import type { CreepRole } from "./index";
+import picking from "creeps/states/picking";
+import { maxBy } from "utils";
+import draining from "creeps/states/draining";
+import waiting from "creeps/states/waiting";
+
+const harvestHauler: CreepRole = {
+  name: "hauler",
+  initialState: states.waiting.name,
+
+  nextState(creep: Creep) {
+    if (creep.store.getUsedCapacity() === 0) {
+      return findPile(creep) ? picking : findContainer(creep) ? draining : waiting;
+    }
+    if (creep.store.getFreeCapacity() > 0) {
+      if (findPile(creep, 3)) return picking;
+      if (findContainer(creep, 3)) return draining;
+    }
+    if (states.transfering.findTarget(creep)) {
+      return states.transfering;
+    }
+    return states.waiting;
+  }
+};
+
+function findContainer(creep: Creep, range?: number): StructureContainer | undefined {
+  const all = creep.room.find<StructureContainer>(FIND_STRUCTURES, {
+    filter: structure => {
+      return (
+        structure.structureType === STRUCTURE_CONTAINER &&
+        structure.store.getUsedCapacity(RESOURCE_ENERGY) > 0 &&
+        (!range || creep.pos.inRangeTo(structure.pos, range))
+      );
+    }
+  });
+  const result = maxBy(all, c => c.store.getUsedCapacity());
+  if (result) {
+    creep.memory.drainTarget = result.id;
+  }
+  return result;
+}
+
+function findPile(creep: Creep, range?: number): Resource<ResourceConstant> | undefined {
+  const targets = creep.room.find(FIND_DROPPED_RESOURCES, {
+    filter: resource =>
+      resource.resourceType === RESOURCE_ENERGY && (!range || creep.pos.inRangeTo(resource.pos, range))
+  });
+
+  const target = maxBy(targets, t => t.amount);
+
+  if (target) {
+    creep.memory.pickupTarget = target.id;
+  }
+
+  return target;
+}
+
+export default harvestHauler;

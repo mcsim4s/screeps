@@ -30,18 +30,21 @@ export default class RoomController {
     this.activities.forEach(activity => activity.loop(this.room));
   }
 
-  private spawnCreeps(): number {
+  private spawnCreeps(): void {
     const plannedCreeps = this.room.spawnQueue ?? {};
     const waiting = _(Object.entries(plannedCreeps))
       .filter(([creepName]) => !Game.creeps[creepName])
       .value();
 
     if (waiting.length === 0) {
-      return OK;
+      return;
     }
 
     const [name, memory] = _.max(waiting, ([, creepMemory]) => creepMemory.spawnPriority);
-    return this.spawn.spawnCreep(memory.bodySet.value, name, { memory });
+    const result = this.spawn.spawnCreep(memory.bodySet.value, name, { memory });
+    if (result !== OK) {
+      console.log(`failed to spawn a creep with the result of: ${result}`);
+    }
   }
 
   private controll(): void {

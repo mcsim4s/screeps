@@ -7,7 +7,7 @@ export interface SafeSourceMemory {
   id: Id<Source>;
   pos: RoomPosition;
   freeSpots: RoomPosition[];
-  path: PathFinderPath;
+  storageSpot: RoomPosition;
 }
 
 export interface TowerMemory {
