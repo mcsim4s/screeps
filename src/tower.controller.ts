@@ -8,7 +8,7 @@ export default class TowerController {
   public loop(): void {
     const enemy = this.tower.pos.findClosestByRange(FIND_HOSTILE_CREEPS);
     if (enemy) {
-      console.log(this.tower.attack(enemy));
+      this.tower.attack(enemy);
     }
   }
 }

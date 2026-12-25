@@ -7,7 +7,24 @@ import { BodySet } from "creeps";
 export default class EmergencyResolve implements Activity {
   public readonly name: ActivityName = "emergencyResolve";
 
-  public loop(room: Room): void {
+  public parse(room: Room): void {
+    const spawnEmergency = room.memory.lastSpawnResult === ERR_NOT_ENOUGH_RESOURCES && this.allHarvestersAreDead(room);
+    if (spawnEmergency) {
+      console.log(`failed to spawn a creep with the result of: ${room.memory.lastSpawnResult}`);
+    }
+    room.memory.emergency = spawnEmergency || room.controller.ticksToDowngrade < 300;
+  }
+
+  private allHarvestersAreDead(room: Room): boolean {
+    const roomCreeps = Object.values(Game.creeps).filter(c => c.room.name === room.name);
+
+    return (
+      (!roomCreeps.some(c => c.memory.role === "harvester") || !roomCreeps.some(c => c.memory.role === "hauler")) &&
+      !roomCreeps.some(c => c.memory.role === "emergencyWorker")
+    );
+  }
+
+  public plan(room: Room): void {
     if (room.memory.emergency) {
       const sources = room.memory.safeSources ?? [];
       const closest = sources[0];

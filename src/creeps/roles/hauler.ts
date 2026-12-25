@@ -25,15 +25,13 @@ const harvestHauler: CreepRole = {
 };
 
 function findContainer(creep: Creep, range?: number): StructureContainer | undefined {
-  const all = creep.room.find<StructureContainer>(FIND_STRUCTURES, {
-    filter: structure => {
-      return (
-        structure.structureType === STRUCTURE_CONTAINER &&
-        structure.store.getUsedCapacity(RESOURCE_ENERGY) > 0 &&
-        (!range || creep.pos.inRangeTo(structure.pos, range))
-      );
-    }
-  });
+  const all = (creep.room.memory.safeSources ?? [])
+    ?.map(s => new RoomPosition(s.storageSpot.x, s.storageSpot.y, s.storageSpot.roomName))
+    .flatMap(spot => spot.lookFor(LOOK_STRUCTURES).filter(str => str.structureType === STRUCTURE_CONTAINER))
+    .filter(
+      container =>
+        container.store.getUsedCapacity(RESOURCE_ENERGY) > 0 && (!range || creep.pos.inRangeTo(container.pos, range))
+    );
   const result = maxBy(all, c => c.store.getUsedCapacity());
   if (result) {
     creep.memory.drainTarget = result.id;
@@ -44,7 +42,9 @@ function findContainer(creep: Creep, range?: number): StructureContainer | undef
 function findPile(creep: Creep, range?: number): Resource<ResourceConstant> | undefined {
   const targets = creep.room.find(FIND_DROPPED_RESOURCES, {
     filter: resource =>
-      resource.resourceType === RESOURCE_ENERGY && (!range || creep.pos.inRangeTo(resource.pos, range))
+      resource.resourceType === RESOURCE_ENERGY &&
+      (!range || creep.pos.inRangeTo(resource.pos, range)) &&
+      resource.amount >= 100
   });
 
   const target = maxBy(targets, t => t.amount);

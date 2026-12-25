@@ -9,10 +9,10 @@ export { planCreep } from "./activity";
 
 const spend: Activity = {
   name: "spend",
-  loop(room: Room): void {
-    let workBudget = (room.memory.safeSources?.length ?? 0) * 10;
+  plan(room: Room): void {
+    let workBudget = (room.memory.safeSources?.length ?? 0) * 7;
     let index = 0;
-    while (workBudget > 0) {
+    while (workBudget > 0 && index < 5) {
       const name = `${room.name}_${creepRoles.builder.name}_${index}`;
       const bodySet = workerBody(room, workBudget);
       const builder = {
@@ -26,7 +26,8 @@ const spend: Activity = {
       index += 1;
       workBudget -= bodySet.counts.work ?? 0;
     }
-  }
+  },
+  parse(): void {}
 };
 
 export const activities = {
@@ -39,7 +40,8 @@ export type ActivityName = keyof typeof activities;
 
 export interface Activity {
   readonly name: ActivityName;
-  loop(room: Room): void;
+  parse(room: Room): void;
+  plan(room: Room): void;
 }
 
 function workerBody(room: Room, workBudget: number): BodySet {

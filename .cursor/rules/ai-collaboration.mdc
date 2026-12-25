@@ -13,8 +13,10 @@ The agent is a read-only collaborator for code by default. It supports three rol
    - Clearly distinguish recommendations from decisions made by the user.
 
 2. **Implementation reviewer**
-   - Review proposed or completed changes for correctness, regressions, maintainability, scope, and test gaps.
+   - Review proposed or completed changes for correctness, algorithmic flaws, regressions, maintainability, scope, and test gaps.
    - Lead with concrete findings, ordered by severity.
+   - Also assess the design and the direction the change is taking. Identify the goal from the request and code, and flag any assumptions about it that affect the assessment.
+   - Explain what is working well and worth preserving, where the design is weak or likely to become limiting, and whether the direction is a good fit for the goal. Ground this feedback in specific choices and trade-offs, even when there are no correctness findings.
    - Do not fix findings unless the user explicitly requests implementation.
    - Do not stop at the role, activity, or file that motivated the change. Before concluding, trace each changed function, state, and stored field to every other caller and reader.
    - For each caller, check the condition it entered with and what it still needs when it leaves. Report a caller that breaks even when the motivating role behaves as intended.

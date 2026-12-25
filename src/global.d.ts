@@ -26,6 +26,7 @@ declare global {
     spawns: { [name: string]: SpawnMemory };
     extentionCount: number;
     emergency: boolean;
+    lastSpawnResult?: ScreepsReturnCode;
   }
 
   interface Room {

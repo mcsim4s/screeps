@@ -19,6 +19,7 @@ export default class RoomController {
 
   public loop(): void {
     this.parser.loop();
+    this.activities.forEach(activity => activity.parse(this.room));
     this.plan();
     this.spawnCreeps();
     this.controll();
@@ -27,7 +28,7 @@ export default class RoomController {
   private plan(): void {
     this.constructionController.loop();
     this.room.spawnQueue = {};
-    this.activities.forEach(activity => activity.loop(this.room));
+    this.activities.forEach(activity => activity.plan(this.room));
   }
 
   private spawnCreeps(): void {
@@ -37,14 +38,12 @@ export default class RoomController {
       .value();
 
     if (waiting.length === 0) {
+      this.room.memory.lastSpawnResult = OK;
       return;
     }
 
     const [name, memory] = _.max(waiting, ([, creepMemory]) => creepMemory.spawnPriority);
-    const result = this.spawn.spawnCreep(memory.bodySet.value, name, { memory });
-    if (result !== OK) {
-      console.log(`failed to spawn a creep with the result of: ${result}`);
-    }
+    this.room.memory.lastSpawnResult = this.spawn.spawnCreep(memory.bodySet.value, name, { memory });
   }
 
   private controll(): void {
