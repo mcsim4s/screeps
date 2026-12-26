@@ -1,6 +1,6 @@
 import ConstructionController from "../room.controller.construction";
 import RoomParser from "../room.parser";
-import TowerController from "../tower.controller";
+import TowerController from "../towers";
 import { activities, Activity } from "./activities";
 
 export default class RoomController {
@@ -53,7 +53,7 @@ export default class RoomController {
       if (!maybeTower) {
         delete towers[towerId];
       } else {
-        new TowerController(maybeTower as StructureTower).loop();
+        new TowerController(maybeTower as StructureTower, towers[towerId]).loop();
       }
     }
   }

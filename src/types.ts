@@ -12,5 +12,6 @@ export interface SafeSourceMemory {
 
 export interface TowerMemory {
   id: Id<StructureTower>;
-  pos: RoomPosition;
+  repairTarget?: Id<Structure>;
+  attackTarget?: Id<Creep>;
 }

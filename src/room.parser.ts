@@ -1,3 +1,5 @@
+import { TowerMemory } from "types";
+
 export default class RoomParser {
   private readonly room: Room;
 
@@ -50,14 +52,18 @@ export default class RoomParser {
       this.room.memory.towers = {};
     }
 
-    const towers = this.room.memory.towers;
+    const newTowers: { [id: string]: TowerMemory } = {};
     for (const tower of this.room.find(FIND_MY_STRUCTURES, {
       filter: structure => structure.structureType === STRUCTURE_TOWER
     })) {
-      towers[tower.id] = {
-        id: tower.id,
-        pos: tower.pos
-      };
+      if (this.room.memory.towers[tower.id]) {
+        newTowers[tower.id] = this.room.memory.towers[tower.id];
+      } else {
+        newTowers[tower.id] = {
+          id: tower.id
+        };
+      }
     }
+    this.room.memory.towers = newTowers;
   }
 }

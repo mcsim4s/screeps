@@ -4,18 +4,24 @@ import type { TargetingCreepState } from "./index";
 const name = "repairing";
 
 function findTarget(creep: Creep): AnyStructure | undefined {
-  const structureToRepair = creep.pos.findClosestByPath(FIND_STRUCTURES, {
+  const structureToRepair = findRepairTarget(creep.pos);
+
+  if (structureToRepair) {
+    creep.memory.structureToRepair = structureToRepair.id;
+  }
+
+  return structureToRepair || undefined;
+}
+
+export function findRepairTarget(pos: RoomPosition): AnyStructure | null {
+  const structureToRepair = pos.findClosestByPath(FIND_STRUCTURES, {
     filter: structure =>
       structure.hits / structure.hitsMax < 0.5 &&
       structure.structureType !== STRUCTURE_WALL &&
       structure.structureType !== STRUCTURE_RAMPART
   });
 
-  if (structureToRepair) {
-    creep.memory.structureToRepair = structureToRepair.id;
-  }
-
-  return structureToRepair ?? undefined;
+  return structureToRepair;
 }
 
 const repairing: TargetingCreepState<AnyStructure> = {
