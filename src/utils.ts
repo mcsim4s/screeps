@@ -10,6 +10,10 @@ export function maxBy<T>(array: T[], getValue: (item: T) => number): T | undefin
   return array.length === 0 ? undefined : _.max(array, getValue);
 }
 
+export function lerp(a: number, b: number, t: number): number {
+  return a + (b - a) * t;
+}
+
 const ROOM_SIZE = 50;
 const ROOM_NAME = /^([WE])(\d+)([NS])(\d+)$/;
 

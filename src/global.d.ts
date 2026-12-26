@@ -31,6 +31,7 @@ declare global {
 
   interface Room {
     spawnQueue: { [name: string]: CreepBluePrint };
+    workDemand?: number;
   }
 }
 

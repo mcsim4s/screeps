@@ -7,7 +7,7 @@ import { KeeperLairMemory, SafeSourceMemory } from "types";
 
 type HarvestMode = "drop" | "container" | "link";
 
-export class SimpleHarvest implements Activity {
+export class Harvest implements Activity {
   public readonly name: ActivityName = "harvest";
 
   public parse(room: Room): void {

@@ -49,8 +49,12 @@ export default class RoomController {
   private controll(): void {
     const towers = this.room.memory.towers ?? {};
     for (const towerId in towers) {
-      const tower = Game.structures[towerId] as StructureTower;
-      new TowerController(tower).loop();
+      const maybeTower = Game.structures[towerId];
+      if (!maybeTower) {
+        delete towers[towerId];
+      } else {
+        new TowerController(maybeTower as StructureTower).loop();
+      }
     }
   }
 
