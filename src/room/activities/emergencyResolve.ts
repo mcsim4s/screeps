@@ -35,7 +35,7 @@ export default class EmergencyResolve implements Activity {
         source: closest,
         enabled: true,
         spawnPriority: priority.CRITICAL,
-        bodySet: new BodySet([WORK, MOVE, CARRY])
+        bodySet: new BodySet([WORK, MOVE, CARRY, MOVE])
       };
       planCreep(room, name, creep);
     }

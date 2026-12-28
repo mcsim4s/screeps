@@ -18,11 +18,18 @@ export default class RoomController {
   }
 
   public loop(): void {
-    this.parser.loop();
-    this.activities.forEach(activity => activity.parse(this.room));
+    this.parse();
     this.plan();
     this.spawnCreeps();
     this.controll();
+  }
+
+  private parse() {
+    if (!Memory.rooms[this.room.name]) {
+      this.room.memory = this.initMemory();
+    }
+    this.parser.loop();
+    this.activities.forEach(activity => activity.parse(this.room));
   }
 
   private plan(): void {
@@ -58,6 +65,33 @@ export default class RoomController {
     }
   }
 
+  private initMemory(): RoomMemory {
+    return {
+      ajacentRooms: this.refreshAjacentRooms(),
+      emergency: true,
+      lastSpawnResult: ERR_NOT_ENOUGH_RESOURCES,
+      spawns: this.findSpawns()
+    };
+  }
+
+  private findSpawns(): { [name: string]: SpawnMemory } {
+    const spawns = this.room.find(FIND_MY_STRUCTURES, {
+      filter: structure => structure.structureType === STRUCTURE_SPAWN
+    });
+
+    // remember to rewrite stale spawns removal when spawn memory actually contains anything
+    const result: { [name: string]: SpawnMemory } = {};
+    spawns.forEach(spawn => {
+      result[spawn.name] = {};
+    });
+
+    return result;
+  }
+
+  private refreshAjacentRooms(): AjacentRoom[] {
+    return [];
+  }
+
   public static init(): Room[] {
     const roomsToClear: string[] = [];
     const rooms: Room[] = [];
@@ -77,4 +111,9 @@ export default class RoomController {
     }
     return rooms;
   }
+}
+
+export interface AjacentRoom {
+  status: "unknown" | "occupied" | "harvesing" | "assimilated" | "claim";
+  lastChecked: number;
 }

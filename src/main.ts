@@ -1,4 +1,4 @@
-import RoomController from "./room/controller";
+import RoomController from "./room";
 import CreepController from "creeps/controller";
 
 export function loop(): void {

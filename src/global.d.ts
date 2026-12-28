@@ -3,6 +3,7 @@ import type { CreepStateName } from "./creeps/states";
 import type { KeeperLairMemory, SafeSourceMemory, TowerMemory } from "./types";
 import { DrainTarget } from "creeps/states/draining";
 import { CreepBluePrint } from "creeps";
+import { AjacentRoom } from "room";
 
 declare global {
   interface CreepMemory {
@@ -19,12 +20,12 @@ declare global {
   }
 
   interface RoomMemory {
+    ajacentRooms: AjacentRoom[];
     lairs?: KeeperLairMemory[];
     safeSources?: SafeSourceMemory[];
     towers?: { [id: string]: TowerMemory };
     roadsConstructed?: boolean;
     spawns: { [name: string]: SpawnMemory };
-    extentionCount: number;
     emergency: boolean;
     lastSpawnResult?: ScreepsReturnCode;
   }

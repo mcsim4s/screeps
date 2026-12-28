@@ -13,18 +13,27 @@ export class Spend implements Activity {
     const storage = room.find(FIND_MY_STRUCTURES, {
       filter: s => s.structureType === STRUCTURE_STORAGE
     })[0];
-    let storageFactor = 0.5;
+    let storageFactor = 0.5 + 0.1 * (this.fullEnergyDropped(room) / 1500);
     if (storage) {
       const fullness = storage.store.getUsedCapacity(RESOURCE_ENERGY) / storage.store.getCapacity(RESOURCE_ENERGY);
 
-      if (fullness <= 0.1) {
-        storageFactor = lerp(0.2, 1, fullness / 0.1);
+      if (fullness <= 0.05) {
+        storageFactor = lerp(0.2, 1, fullness / 0.05);
       } else {
-        storageFactor = lerp(1, 10, (fullness - 0.1) / 0.9);
+        storageFactor = lerp(1, 10, (fullness - 0.05) / 0.95);
       }
     }
 
     room.workDemand = Math.round(baseDemand * constructionFactor * storageFactor);
+  }
+
+  private fullEnergyDropped(room: Room): number {
+    return room
+      .find(FIND_DROPPED_RESOURCES, {
+        filter: resource => resource.resourceType === RESOURCE_ENERGY
+      })
+      .map(r => r.amount)
+      .reduce((acc, curr) => acc + curr, 0);
   }
 
   public plan(room: Room): void {
