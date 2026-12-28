@@ -2,12 +2,21 @@ import RoomController from "./room/controller";
 import CreepController from "creeps/controller";
 
 export function loop(): void {
-  RoomController.init().forEach(c => c.loop());
-  Object.values(Game.creeps).forEach(c => {
+  const rooms = RoomController.init();
+  const creeps = CreepController.init();
+
+  rooms.forEach(room => {
     try {
-      new CreepController(c).loop();
+      new RoomController(room).loop();
     } catch (err) {
-      console.log(`failed to controll creep ${c.name}`, err);
+      console.log(`failed to controll room ${room.name}`, err);
+    }
+  });
+  creeps.forEach(creep => {
+    try {
+      new CreepController(creep).loop();
+    } catch (err) {
+      console.log(`failed to controll creep ${creep.name}`, err);
     }
   });
 }

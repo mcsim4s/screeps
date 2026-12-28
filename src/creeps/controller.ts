@@ -3,7 +3,7 @@ import roles, { type CreepRole } from "./roles";
 import states, { CREEP_STATE_RESULTS, type CreepState } from "./states";
 
 export default class CreepController {
-  private readonly creep: Creep;
+  public readonly creep: Creep;
   private readonly role: CreepRole;
   private readonly state: CreepState;
 
@@ -21,5 +21,21 @@ export default class CreepController {
     } else {
       this.state.loop(this.creep);
     }
+  }
+
+  public static init(): Creep[] {
+    const creepsToClear: string[] = [];
+    const creeps: Creep[] = [];
+    for (const name in Memory.creeps || {}) {
+      const creep = Game.creeps[name];
+      if (!creep) {
+        creepsToClear.push(name);
+      } else {
+        creeps.push(creep);
+      }
+    }
+
+    creepsToClear.forEach(name => delete Memory.creeps[name]);
+    return creeps;
   }
 }

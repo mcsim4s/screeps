@@ -1,21 +1,37 @@
 ---
-description: Defines how agents record, validate, and discuss development ideas
+description: Defines how agents explore ideas, track active work, and reconcile task records during implementation review
 alwaysApply: true
 ---
 
-# Idea Exploration Workflow
+# Idea and Task Workflow
 
-When the user wants to explore an idea:
+When the user asks to explore, start, or resume an idea, gather information and validate the idea by default. Starting or resuming also follows the task tracking steps below.
 
 1. Record it as a task in `.ai/BACKLOG.md`.
    - Create a new task if no matching task exists.
    - Expand the existing task if the idea is already recorded.
    - Rephrase and restructure the user's idea for clarity, consistency, and alignment with the codebase and existing documentation.
    - Preserve the user's intended meaning. Do not add the agent's suggestions, alternatives, or implementation decisions to the task.
-2. Validate the idea.
+2. Research and validate the idea.
+   - Check relevant sources, such as game documentation and the current code. Report verified mechanics, prerequisites, constraints, and open questions. Separate verified facts from assumptions.
    - Identify weak assumptions, edge cases, conflicts, and parts that may not work.
    - State clearly when the whole idea or part of it is invalid.
-3. Keep agent-proposed expansions and alternatives in the chat, separate from the backlog task.
-4. Suggest possible implementation structure in the chat, not in the backlog task.
+   - If a constraint rules out all but one approach, explain what the constraint requires and why. Do not turn that finding into a proposed design.
+3. Do not offer implementation ideas, recommendations, alternatives, plans, or code structure in chat or task files unless the user explicitly asks for implementation guidance.
+   - For example, for remote mining, research which game mechanics grant vision into adjacent rooms and when room data is unavailable. Do not propose creep roles, spawn policies, or code organization.
 
-Updating the backlog does not authorize implementation.
+## Start, Resume, and Finish
+
+- Use `.ai/BACKLOG.md` as the source of truth for status: `idea`, `in progress`, or `done`. Keep each entry short, with its intent and a relative link to its detail file once one exists.
+- When the user starts work on an idea, set it to `in progress` and create one Markdown detail file at `.ai/tasks/<stable-slug>.md` (for example, `.ai/tasks/remote-energy-mining.md`). Do not create a detail file for ordinary idea exploration.
+- Keep the goal and scope, verified findings and their sources, agreed decisions, acceptance checks, confirmed progress, blockers or open questions, and the next step in the detail file. During idea work, the next step can be a research question or a step the user has chosen; do not invent an implementation step. Distinguish any explicitly requested proposals from agreed decisions.
+- When resuming work, read the matching backlog entry and detail file before proceeding. Update the detail file when something material changes.
+- When the acceptance checks are verified, set the backlog status to `done` and record what was verified in the detail file. Keep the file and link in place.
+
+## Reconcile During Implementation Review
+
+- When asked to review an implementation, check the relevant backlog entries and linked task files against the code, review findings, and available verification. Correct stale status, links, progress, blockers, and next steps before reporting the review. For a matching task verified to be in progress, reuse its detail file if it exists, create it if missing, and ensure the backlog links to it.
+- Mark a task `done` only when the agreed acceptance checks are verified. If the review shows that a `done` task does not meet its agreed scope, reopen it as `in progress` and record the remaining work. If evidence is insufficient, note what remains unverified without guessing at status. A proposal alone is not evidence that implementation has started.
+- Keep corrections scoped to the task under review. Preserve the user's intent and agreed acceptance checks; do not turn optional suggestions into requirements. Briefly report any task-record corrections alongside the review findings.
+
+Starting a task, updating its records, or asking for an implementation review does not authorize code changes.
