@@ -3,12 +3,14 @@ import builder from "./builder";
 import emergencyWorker from "./emergency_worker";
 import harvester from "./harvester";
 import hauler from "./hauler";
+import scout from "./scout";
 
 const roles = {
   harvester,
   builder,
   emergencyWorker,
-  hauler
+  hauler,
+  scout
 };
 
 export type CreepRoleName = keyof typeof roles;

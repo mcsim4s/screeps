@@ -25,4 +25,5 @@ export interface CreepBluePrint {
   drainTarget?: Id<DrainTarget>;
   pickupTarget?: Id<Resource<ResourceConstant>>;
   spawnPriority: Priority;
+  scoutTarget?: string;
 }

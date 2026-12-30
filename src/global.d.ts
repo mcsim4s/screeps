@@ -17,10 +17,12 @@ declare global {
     structureToRepair?: Id<Structure>;
     drainTarget?: Id<DrainTarget>;
     pickupTarget?: Id<Resource<ResourceConstant>>;
+    scoutTarget?: string;
+    spawnRoom: string;
   }
 
   interface RoomMemory {
-    ajacentRooms: AjacentRoom[];
+    ajacentRooms: { [name: string]: AjacentRoom };
     lairs?: KeeperLairMemory[];
     safeSources?: SafeSourceMemory[];
     towers?: { [id: string]: TowerMemory };
@@ -34,6 +36,14 @@ declare global {
     spawnQueue: { [name: string]: CreepBluePrint };
     workDemand?: number;
   }
+
+  interface GlobalIndex {
+    tmp: number;
+    // explorationRooms: { [name: string]: AjacentRoom };
+  }
+
+  // eslint-disable-next-line no-var -- An ambient var adds the property to globalThis.
+  var globalIndex: GlobalIndex;
 }
 
 export {};

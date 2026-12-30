@@ -6,7 +6,12 @@ import { activities, Activity } from "./activities";
 export default class RoomController {
   public readonly room: Room;
   private readonly parser: RoomParser;
-  private readonly activities: Activity[] = [activities.harvest, activities.spend, activities.emergencyResolve];
+  private readonly activities: Activity[] = [
+    activities.harvest,
+    activities.spend,
+    activities.emergencyResolve,
+    activities.scouting
+  ];
   private readonly constructionController: ConstructionController;
   private readonly spawn: StructureSpawn;
 
@@ -25,7 +30,11 @@ export default class RoomController {
   }
 
   private parse() {
-    if (!Memory.rooms[this.room.name]) {
+    if (
+      !Memory.rooms[this.room.name] ||
+      !this.room.memory.ajacentRooms ||
+      this.room.memory.ajacentRooms instanceof Array
+    ) {
       this.room.memory = this.initMemory();
     }
     this.parser.loop();
@@ -50,7 +59,12 @@ export default class RoomController {
     }
 
     const [name, memory] = _.max(waiting, ([, creepMemory]) => creepMemory.spawnPriority);
-    this.room.memory.lastSpawnResult = this.spawn.spawnCreep(memory.bodySet.value, name, { memory });
+    this.room.memory.lastSpawnResult = this.spawn.spawnCreep(memory.bodySet.value, name, {
+      memory: {
+        ...memory,
+        spawnRoom: this.room.name
+      }
+    });
   }
 
   private controll(): void {
@@ -67,7 +81,7 @@ export default class RoomController {
 
   private initMemory(): RoomMemory {
     return {
-      ajacentRooms: this.refreshAjacentRooms(),
+      ajacentRooms: this.refreshAjecentRooms(),
       emergency: true,
       lastSpawnResult: ERR_NOT_ENOUGH_RESOURCES,
       spawns: this.findSpawns()
@@ -88,8 +102,24 @@ export default class RoomController {
     return result;
   }
 
-  private refreshAjacentRooms(): AjacentRoom[] {
-    return [];
+  private refreshAjecentRooms(): { [name: string]: AjacentRoom } {
+    const result: { [name: string]: AjacentRoom } = {};
+    Object.entries(Game.map.describeExits(this.room.name) || {}).forEach(([, roomName]) => {
+      if (this.room.memory.ajacentRooms && this.room.memory.ajacentRooms[roomName]) {
+        result[roomName] = this.room.memory.ajacentRooms[roomName];
+      } else {
+        let status: ExplorationRoomStatus = "unknown";
+        if (Memory.rooms[roomName]) status = "assimilated";
+        const newRoom: AjacentRoom = {
+          status,
+          name: roomName,
+          lastChecked: Game.time
+        };
+        result[roomName] = newRoom;
+      }
+    });
+
+    return result;
   }
 
   public static init(): Room[] {
@@ -113,7 +143,10 @@ export default class RoomController {
   }
 }
 
+export type ExplorationRoomStatus = "unknown" | "occupied" | "harvesing" | "claim" | "assimilated";
+
 export interface AjacentRoom {
-  status: "unknown" | "occupied" | "harvesing" | "assimilated" | "claim";
+  name: string;
+  status: ExplorationRoomStatus;
   lastChecked: number;
 }
