@@ -40,7 +40,7 @@ export class Spend implements Activity {
     if (!room.workDemand) return;
     let workBudget = room.workDemand;
     let index = 0;
-    while (workBudget > 0 && index < 6) {
+    while (workBudget > 0 && index < 12) {
       const name = `${room.name}_${creepRoles.builder.name}_${index}`;
       const bodySet = this.workerBody(room, workBudget);
       const builder = {

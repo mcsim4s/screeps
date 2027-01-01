@@ -33,7 +33,9 @@ const harvestHauler: CreepRole = {
 };
 
 function findContainer(creep: Creep, range?: number): StructureContainer | undefined {
-  // ToDo. In remote rooms search any container
+  // Remote haulers pick up drops only for now. Scouting stores remote source spots under
+  // Memory.rooms[spawnRoom].ajacentRooms[targetRoom].safeSources, not in creep.room.memory.safeSources.
+  // A remote miner can fill a source container that this lookup will not find.
   const all = (creep.room.memory.safeSources ?? [])
     ?.map(s => new RoomPosition(s.storageSpot.x, s.storageSpot.y, s.storageSpot.roomName))
     .flatMap(spot => spot.lookFor(LOOK_STRUCTURES).filter(str => str.structureType === STRUCTURE_CONTAINER))
