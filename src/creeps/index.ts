@@ -26,4 +26,5 @@ export interface CreepBluePrint {
   pickupTarget?: Id<Resource<ResourceConstant>>;
   spawnPriority: Priority;
   scoutTarget?: string;
+  targetRoom?: string;
 }

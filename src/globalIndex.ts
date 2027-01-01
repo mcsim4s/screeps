@@ -1,3 +1,7 @@
+interface GlobalIndex {
+  tmp: number;
+}
+
 let cached: { tick: number; index: GlobalIndex } | undefined;
 
 export function getGlobalIndex(): GlobalIndex {

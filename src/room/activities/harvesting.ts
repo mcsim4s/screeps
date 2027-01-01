@@ -1,9 +1,10 @@
 import { planCreep } from "./activity";
 import type { Activity, ActivityName } from "./index";
 import { BodySet } from "creeps";
-import { minBy, neighbours, priority } from "utils";
+import { priority } from "utils";
 import creepRoles from "creeps/roles";
-import { KeeperLairMemory, SafeSourceMemory } from "types";
+import { SafeSourceMemory } from "types";
+import { findSafeSources } from "room/utils";
 
 type HarvestMode = "drop" | "container" | "link";
 
@@ -13,98 +14,59 @@ export class Harvest implements Activity {
   public parse(room: Room): void {
     if (room.memory.safeSources && Game.time % 500 !== 0) return;
 
-    room.memory.safeSources = room
-      .find(FIND_SOURCES, {
-        filter: source => !this.findLairNearby(room, source)
-      })
-      .map((source): SafeSourceMemory => {
-        const freeSpots = this.lookForFreeSpotsAround(source.pos);
-        return {
-          id: source.id,
-          pos: source.pos,
-          freeSpots,
-          storageSpot: this.findStorageSpot(room, freeSpots)
-        };
-      });
+    room.memory.safeSources = findSafeSources(room);
   }
 
   public plan(room: Room): void {
-    const sources = room.memory.safeSources ?? [];
-
-    sources.forEach((source, sourceIndex) => {
-      source.storageSpot = new RoomPosition(source.storageSpot.x, source.storageSpot.y, source.storageSpot.roomName);
-      const existingStructures = source.storageSpot.lookFor(LOOK_STRUCTURES);
-      const mode = existingStructures.find(look => look.structureType === STRUCTURE_CONTAINER) ? "container" : "drop";
-
-      if (mode === "drop" && room.energyCapacityAvailable >= 700)
-        this.constructContainers(room, source, existingStructures);
-
-      const harvesterBody = this.harvesterBody(room, mode);
-      const demand = Math.min(5 / (harvesterBody.counts[WORK] ?? 0), source.freeSpots.length);
-      for (let i = 0; i < demand; i += 1) {
-        const harvesterName = `${room.name}_${creepRoles.harvester.name}_${sourceIndex}_${i}`;
-        const harvester = {
-          role: creepRoles.harvester.name,
-          state: creepRoles.harvester.initialState,
-          source,
-          enabled: true,
-          spawnPriority: priority.HIGH,
-          bodySet: harvesterBody
-        };
-        planCreep(room, harvesterName, harvester);
-      }
-
-      const haulerName = `${room.name}_${creepRoles.hauler.name}_${sourceIndex}`;
-      const hauler = {
-        role: creepRoles.hauler.name,
-        state: creepRoles.hauler.initialState,
-        enabled: true,
-        spawnPriority: priority.HIGH,
-        bodySet: this.haulerBody(room)
-      };
-      planCreep(room, haulerName, hauler);
+    (room.memory.safeSources ?? []).forEach((source, sourceIndex) => {
+      this.planForSource(room, source, sourceIndex);
     });
+
+    Object.values(room.memory.ajacentRooms)
+      .filter(r => r.status === "harvesting")
+      .forEach(r => {
+        (r.safeSources || []).forEach((source, sourceIndex) => this.planForSource(room, source, sourceIndex));
+      });
+  }
+
+  private planForSource(room: Room, source: SafeSourceMemory, sourceIndex: number): void {
+    if (!Game.rooms[source.pos.roomName]) return;
+    const spawnPriority = source.pos.roomName === room.name ? priority.HIGH : priority.LOW;
+    source.storageSpot = new RoomPosition(source.storageSpot.x, source.storageSpot.y, source.storageSpot.roomName);
+    const existingStructures = source.storageSpot.lookFor(LOOK_STRUCTURES);
+    const mode = existingStructures.find(look => look.structureType === STRUCTURE_CONTAINER) ? "container" : "drop";
+
+    if (mode === "drop" && room.energyCapacityAvailable >= 700)
+      this.constructContainers(room, source, existingStructures);
+
+    const harvesterBody = this.harvesterBody(room, mode);
+    const demand = Math.min(5 / (harvesterBody.counts[WORK] ?? 0), source.freeSpots.length);
+    for (let i = 0; i < demand; i += 1) {
+      const harvesterName = `${source.pos.roomName}_${creepRoles.harvester.name}_${source.id}_${i}`;
+      const harvester = {
+        role: creepRoles.harvester.name,
+        state: creepRoles.harvester.initialState,
+        source,
+        spawnPriority,
+        bodySet: harvesterBody
+      };
+      planCreep(room, harvesterName, harvester);
+    }
+
+    const haulerName = `${source.pos.roomName}_${creepRoles.hauler.name}_${sourceIndex}`;
+    const hauler = {
+      role: creepRoles.hauler.name,
+      state: creepRoles.hauler.initialState,
+      spawnPriority,
+      targetRoom: source.pos.roomName,
+      bodySet: this.haulerBody(room)
+    };
+    planCreep(room, haulerName, hauler);
   }
 
   private constructContainers(room: Room, source: SafeSourceMemory, existingStructures: AnyStructure[]) {
     existingStructures.filter(struct => struct.structureType !== STRUCTURE_ROAD).forEach(struct => struct.destroy());
     source.storageSpot.createConstructionSite(STRUCTURE_CONTAINER);
-  }
-
-  private findStorageSpot(room: Room, freeSpots: RoomPosition[]): RoomPosition {
-    const spawn = room.find(FIND_MY_SPAWNS)[0];
-    const terrain = Game.map.getRoomTerrain(spawn.room.name);
-    const allNeighbours = freeSpots
-      .flatMap(spot => neighbours(spot))
-      .filter(candidate => candidate.roomName === spawn.room.name)
-      .filter(candidate => terrain.get(candidate.x, candidate.y) !== TERRAIN_MASK_WALL)
-      .filter(candidate => !freeSpots.find(p => p.x === candidate.x && p.y === candidate.y))
-      .filter(
-        candidate => !candidate.lookFor(LOOK_STRUCTURES).some(struct => struct.structureType === STRUCTURE_SPAWN)
-      );
-
-    const closest = minBy(allNeighbours, n => {
-      const path = PathFinder.search(spawn.pos, n);
-      return path.incomplete ? Infinity : path.cost;
-    });
-    return closest as RoomPosition;
-  }
-
-  private findLairNearby(room: Room, source: Source): KeeperLairMemory | undefined {
-    const lairs = room.memory.lairs ?? [];
-    return lairs.find(lair => {
-      const lairPosition = new RoomPosition(lair.pos.x, lair.pos.y, lair.pos.roomName);
-      const path = PathFinder.search(source.pos, { pos: lairPosition, range: 1 }).path;
-      return path.length < 10;
-    });
-  }
-
-  private lookForFreeSpotsAround(sourcePosition: RoomPosition): RoomPosition[] {
-    return neighbours(sourcePosition).filter(
-      position =>
-        Game.map.getRoomTerrain(position.roomName).get(position.x, position.y) !== TERRAIN_MASK_WALL &&
-        position.roomName === sourcePosition.roomName
-    );
   }
 
   private harvesterBody(room: Room, mode: HarvestMode): BodySet {

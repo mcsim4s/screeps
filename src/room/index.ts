@@ -1,3 +1,4 @@
+import { SafeSourceMemory } from "types";
 import ConstructionController from "../room.controller.construction";
 import RoomParser from "../room.parser";
 import TowerController from "../towers";
@@ -31,6 +32,7 @@ export default class RoomController {
 
   private parse() {
     if (
+      !Memory.rooms ||
       !Memory.rooms[this.room.name] ||
       !this.room.memory.ajacentRooms ||
       this.room.memory.ajacentRooms instanceof Array
@@ -143,10 +145,11 @@ export default class RoomController {
   }
 }
 
-export type ExplorationRoomStatus = "unknown" | "occupied" | "harvesing" | "claim" | "assimilated";
+export type ExplorationRoomStatus = "unknown" | "occupied" | "harvesting" | "claim" | "assimilated";
 
 export interface AjacentRoom {
   name: string;
   status: ExplorationRoomStatus;
   lastChecked: number;
+  safeSources?: SafeSourceMemory[];
 }

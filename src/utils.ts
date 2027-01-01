@@ -16,6 +16,7 @@ export function lerp(a: number, b: number, t: number): number {
 
 const ROOM_SIZE = 50;
 const ROOM_NAME = /^([WE])(\d+)([NS])(\d+)$/;
+export const NPC_OWNERS = new Set(["Invader", "Source Keeper", "Screeps"]);
 
 const directionOffsets: { [direction in DirectionConstant]: readonly [number, number] } = {
   [TOP]: [0, -1],
@@ -85,6 +86,10 @@ function roomNameFromCoordinates(x: number, y: number): string {
   const horizontal = x < 0 ? `W${-x - 1}` : `E${x}`;
   const vertical = y < 0 ? `N${-y - 1}` : `S${y}`;
   return `${horizontal}${vertical}`;
+}
+
+export function onTheEdge(creep: Creep): boolean {
+  return creep.pos.x === 0 || creep.pos.x === ROOM_SIZE - 1 || creep.pos.y === 0 || creep.pos.y === ROOM_SIZE - 1;
 }
 
 export type Priority = number;
