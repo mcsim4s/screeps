@@ -17,8 +17,9 @@ declare global {
     structureToRepair?: Id<Structure>;
     drainTarget?: Id<DrainTarget>;
     pickupTarget?: Id<Resource<ResourceConstant>>;
-    scoutTarget?: string;
     spawnRoom: string;
+    targetRoom?: string;
+    currentDestination?: string;
   }
 
   interface RoomMemory {

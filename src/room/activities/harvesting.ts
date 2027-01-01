@@ -31,7 +31,8 @@ export class Harvest implements Activity {
 
   private planForSource(room: Room, source: SafeSourceMemory, sourceIndex: number): void {
     if (!Game.rooms[source.pos.roomName]) return;
-    const spawnPriority = source.pos.roomName === room.name ? priority.HIGH : priority.LOW;
+    const external = source.pos.roomName !== room.name;
+    const spawnPriority = external ? priority.LOW : priority.HIGH;
     source.storageSpot = new RoomPosition(source.storageSpot.x, source.storageSpot.y, source.storageSpot.roomName);
     const existingStructures = source.storageSpot.lookFor(LOOK_STRUCTURES);
     const mode = existingStructures.find(look => look.structureType === STRUCTURE_CONTAINER) ? "container" : "drop";
@@ -59,7 +60,7 @@ export class Harvest implements Activity {
       state: creepRoles.hauler.initialState,
       spawnPriority,
       targetRoom: source.pos.roomName,
-      bodySet: this.haulerBody(room)
+      bodySet: this.haulerBody(room, external)
     };
     planCreep(room, haulerName, hauler);
   }
@@ -80,9 +81,9 @@ export class Harvest implements Activity {
     }
   }
 
-  private haulerBody(room: Room): BodySet {
+  private haulerBody(room: Room, external: boolean): BodySet {
     let res: BodyPartConstant[] = [];
-    for (let i = 0; i < Math.min(Math.floor(room.energyCapacityAvailable / 150), 5); i += 1) {
+    for (let i = 0; i < Math.min(Math.floor(room.energyCapacityAvailable / 150), 6 + (external ? 1 : 0)); i += 1) {
       res = res.concat([CARRY, CARRY, MOVE]);
     }
     return new BodySet(res);

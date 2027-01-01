@@ -11,11 +11,19 @@ const harvestHauler: CreepRole = {
 
   nextState(creep: Creep) {
     if (creep.store.getUsedCapacity() === 0) {
+      if (!!creep.memory.targetRoom && creep.memory.targetRoom !== creep.pos.roomName) {
+        creep.memory.currentDestination = creep.memory.targetRoom;
+        return states.move;
+      }
       return findPile(creep) ? picking : findContainer(creep) ? draining : waiting;
     }
     if (creep.store.getFreeCapacity() > 0) {
       if (findPile(creep, 3)) return picking;
       if (findContainer(creep, 3)) return draining;
+    }
+    if (creep.pos.roomName !== creep.memory.spawnRoom) {
+      creep.memory.currentDestination = creep.memory.spawnRoom;
+      return states.move;
     }
     if (states.transfering.findTarget(creep)) {
       return states.transfering;
@@ -25,6 +33,7 @@ const harvestHauler: CreepRole = {
 };
 
 function findContainer(creep: Creep, range?: number): StructureContainer | undefined {
+  // ToDo. In remote rooms search any container
   const all = (creep.room.memory.safeSources ?? [])
     ?.map(s => new RoomPosition(s.storageSpot.x, s.storageSpot.y, s.storageSpot.roomName))
     .flatMap(spot => spot.lookFor(LOOK_STRUCTURES).filter(str => str.structureType === STRUCTURE_CONTAINER))

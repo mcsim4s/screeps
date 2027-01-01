@@ -1,8 +1,8 @@
-import { SafeSourceMemory } from "types";
 import ConstructionController from "../room.controller.construction";
 import RoomParser from "../room.parser";
 import TowerController from "../towers";
 import { activities, Activity } from "./activities";
+import { SafeSourceMemory } from "types";
 
 export default class RoomController {
   public readonly room: Room;

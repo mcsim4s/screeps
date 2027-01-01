@@ -8,6 +8,7 @@ import transfering from "./transfering";
 import upgrading from "./upgrading";
 import waiting from "./waiting";
 import scouting from "./scouting";
+import move from "./move";
 
 export { CREEP_STATE_RESULTS, type CreepStateResult } from "./result";
 
@@ -20,7 +21,8 @@ const states = {
   draining,
   waiting,
   picking,
-  scouting
+  scouting,
+  move
 };
 
 export type CreepStateName = keyof typeof states;

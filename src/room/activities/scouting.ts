@@ -1,10 +1,10 @@
 import { planCreep } from "./activity";
 import type { Activity, ActivityName } from ".";
 import { BodySet, CreepBluePrint } from "creeps";
-import scouting from "creeps/states/scouting";
 import { NPC_OWNERS, priority } from "utils";
 import { findSafeSources } from "room/utils";
 import { AjacentRoom } from "room";
+import roles from "creeps/roles";
 
 const REFRESH = 300;
 
@@ -35,9 +35,9 @@ export class Scouting implements Activity {
       const creep: CreepBluePrint = {
         role: "scout",
         bodySet: new BodySet([MOVE]),
-        state: scouting.name,
+        state: roles.scout.initialState,
         spawnPriority: priority.LOW,
-        scoutTarget: target.name
+        targetRoom: target.name
       };
 
       planCreep(room, `scout_${room.name}_${targetName}`, creep);

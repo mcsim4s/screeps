@@ -27,4 +27,5 @@ export interface CreepBluePrint {
   spawnPriority: Priority;
   scoutTarget?: string;
   targetRoom?: string;
+  currentDestination?: string;
 }
